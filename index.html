@@ -74,7 +74,7 @@ svg.i{width:20px;height:20px;flex:none}
 
 /* ---------- bottom nav (phones) ---------- */
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(4,1fr);padding:4px max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px))}
+  display:grid;grid-template-columns:repeat(5,1fr);padding:4px max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px))}
 .bottomnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;font-size:.7rem;font-weight:700;color:var(--muted);border-radius:12px}
 .bottomnav button.on{color:var(--accent)}
 .bottomnav button.on svg{background:var(--accent-soft);border-radius:10px;padding:2px 10px;width:44px;height:26px}
@@ -381,6 +381,69 @@ body.playing .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .easynote{margin:10px 0 0;font-size:.8rem;line-height:1.35}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.fgrid .rr small{font-weight:500}
+
+/* ---------- notes ---------- */
+.notebar{display:flex;gap:8px;margin-bottom:14px}
+.nsearch{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:0 13px;min-height:44px;font:inherit}
+.nempty{padding:18px}.nempty p{margin:6px 0 0;font-size:.9rem}
+.nlist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.ncard{text-align:left;padding:13px 15px;display:flex;flex-direction:column;gap:4px;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.ncard b{font-family:var(--f-display);font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ncard .snip{font-size:.86rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ncard .meta{font-size:.74rem;color:var(--muted);font-weight:600}
+.nfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.nfoot label.btn{cursor:pointer}
+.nedit{display:flex;flex-direction:column;gap:10px}
+.nhead{display:flex;align-items:center;gap:8px}
+.ntitle{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:800 1.35rem var(--f-display);padding:6px 2px;border-bottom:2px solid transparent}
+.ntitle:focus{outline:none;border-bottom-color:var(--accent)}
+.nstat{font-size:.72rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.ntools{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:5;display:flex;align-items:center;gap:4px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none}
+.ntools::-webkit-scrollbar{display:none}
+.ntools button,.ntools .tbtn{border:0;background:none;color:var(--ink);min-width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;font:700 .95rem var(--f-ui);flex:none;cursor:pointer}
+.ntools button:hover,.ntools .tbtn:hover{background:var(--sunk)}
+.ntools span:not(.hlswatch){font-size:.8rem}
+.ntools .sep{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none;padding:0;min-width:0}
+.hlswatch{background:#ffe58a;color:#122036;border-radius:4px;padding:0 4px;font-size:.85rem}
+.nwrap{position:relative}
+.nbody{min-height:55vh;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;font-size:1rem;line-height:1.6;outline:none;overflow-wrap:anywhere}
+.nbody:focus{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.nbody:empty::before{content:attr(data-ph);color:var(--muted)}
+.nbody h3{font-size:1.2rem;margin:.6em 0 .2em}
+.nbody ul,.nbody ol{padding-left:1.4em;margin:.3em 0}
+.nbody span[style*="background"]{color:#122036;border-radius:3px;padding:0 1px}
+.nimg{margin:8px 0;display:block;max-width:100%;border-radius:10px;cursor:pointer;line-height:0;user-select:none;-webkit-user-select:none}
+.nimg img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.nimg.on img{outline:3px solid var(--accent);outline-offset:1px}
+.imgsel{position:absolute;pointer-events:none}
+.imgsel .rsz{position:absolute;right:-12px;bottom:-12px;width:30px;height:30px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:var(--shadow);pointer-events:auto;cursor:nwse-resize;touch-action:none}
+.imgsel .rsz::after{content:"";position:absolute;inset:7px;border-right:2px solid var(--accent-ink);border-bottom:2px solid var(--accent-ink)}
+.imgbar{position:absolute;left:0;top:-48px;display:flex;gap:3px;padding:4px;background:var(--ink);border-radius:12px;pointer-events:auto;box-shadow:var(--shadow);white-space:nowrap}
+.imgbar button{border:0;background:none;color:var(--surface);height:32px;min-width:34px;padding:0 8px;border-radius:8px;font:700 .8rem var(--f-ui);display:inline-flex;align-items:center;gap:4px}
+.imgbar button:hover{background:color-mix(in srgb,var(--surface) 18%,transparent)}
+.imgbar .i{width:16px;height:16px}
+/* drawing pad (full screen) */
+body.drawing{overflow:hidden}
+.drawwrap{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.drawbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.drawbar .pens,.drawbar .sizes{display:flex;gap:4px;align-items:center}
+.drawbar .pens{order:3;flex-basis:100%;justify-content:center}
+.drawbar .sizes{margin-left:auto}
+.pen{width:32px;height:32px;border-radius:50%;border:3px solid var(--surface);background:var(--c);box-shadow:0 0 0 1px var(--line)}
+.pen.on{box-shadow:0 0 0 2px var(--ink)}
+.pen.er{background:var(--sunk);color:var(--ink);display:grid;place-items:center}.pen.er .i{width:16px;height:16px}
+.sz{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.sz.on{border-color:var(--ink);background:var(--sunk)}
+.drawstage{flex:1;min-height:0;display:grid;place-items:center;padding:8px}
+.canvases{position:relative;box-shadow:var(--shadow);border-radius:6px;overflow:hidden;background:#fff}
+.canvases canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cink{touch-action:none;cursor:crosshair}
+@media (min-width:700px){.drawbar .pens{order:0;flex-basis:auto}}
+@media (max-width:420px){.bottomnav button{font-size:.64rem}}
+@media (max-width:480px){.ntools{gap:2px}.ntools button,.ntools .tbtn{min-width:36px;padding:0 6px}.ntools .tbtn span,.ntools button span:not(.hlswatch){display:none}}
 
 </style>
 </head>
@@ -389,7 +452,7 @@ body.playing .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto
   <div class="wrap">
     <div class="brand"><div class="logo">×÷</div><span>Calc Booster</span></div>
     <nav class="tabs" aria-label="Sections">
-      <button data-view="home">Play</button><button data-view="learn">Tricks</button><button data-view="charts">Charts</button><button data-view="stats">Progress</button>
+      <button data-view="home">Play</button><button data-view="learn">Tricks</button><button data-view="charts">Charts</button><button data-view="notes">Notes</button><button data-view="stats">Progress</button>
     </nav>
     <span class="spacer"></span>
     <div class="lvlchip" title="Level and XP"><b id="lvlNum">L1</b><span class="bar"><i id="lvlBar"></i></span></div>
@@ -400,6 +463,7 @@ body.playing .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto
   <section class="view" id="view-home"></section>
   <section class="view" id="view-learn" hidden></section>
   <section class="view" id="view-charts" hidden></section>
+  <section class="view" id="view-notes" hidden></section>
   <section class="view" id="view-stats" hidden></section>
   <section class="view" id="view-result" hidden></section>
 </main>
@@ -407,6 +471,7 @@ body.playing .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto
   <button data-view="home"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>Play</button>
   <button data-view="learn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Tricks</button>
   <button data-view="charts"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Charts</button>
+  <button data-view="notes"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>Notes</button>
   <button data-view="stats"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
 </nav>
 <div class="playwrap" id="play" hidden></div>
@@ -714,6 +779,10 @@ const tabEase=n=>n===1||n===10||n===100?1:n===11||n%10===0?.9:n===2||n===5?.6:n=
 const rootEase=n=>n<=5||n%10===0?1:n<=10?.6:0;
 const sqEase=n=>n<=10||n%10===0?1:n<=20||(n<100&&n%10===5)?.45:0;
 const multEase=n=>[1,10,100,1000].includes(n)?1:n===11?.6:n===2||n===5?.4:0;
+/* fractions every CGL aspirant should know as percentages (lowest terms only: 3/9 is 1/3) */
+const CGL_FRACS=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],
+  ...[1,2,3,4,5,6].map(n=>[n,7]),[1,8],[3,8],[5,8],[7,8],...[1,2,4,5,7,8].map(n=>[n,9]),
+  ...[1,2,3,4,5,6,7,8,9].map(n=>[n,11]),[1,12],[5,12],[7,12],[1,13],[2,13],[1,14],[1,15],[1,16]];
 /* ---------- drills ---------- */
 const DRILLS=[];const DR={};
 function D(o){DRILLS.push(o);DR[o.id]=o;}
@@ -833,11 +902,13 @@ function fracChoices(num,den){
   for(const [a,b] of cand){if(a>0&&b>1&&a!==b){const g=gcd(a,b),s=`${a/g}/${b/g}`;if(s!==me)set.add(s);}}
   return shuffle([me,...shuffle([...set]).slice(0,3)]);
 }
-D({id:'frac',name:'Fractions ↔ %',glyph:'⅜',group:'exam',tag:'1/2 to 1/30, both directions',par:4,learn:'fractions',
-  fields:[{k:'maxDen',label:'Denominators up to',type:'num',min:2,max:50,def:20},{k:'unit',label:'Fractions',type:'seg',opts:[['unit','Only 1/n'],['all','Any numerator']],def:'all'},
+D({id:'frac',name:'Fractions ↔ %',glyph:'⅜',group:'exam',tag:'The CGL must-know list, or any range, both directions',par:4,learn:'fractions',
+  fields:[{k:'unit',label:'Fractions',type:'seg',opts:[['cgl','CGL must-know list'],['unit','Only 1/n'],['all','Any numerator']],def:'cgl'},
+    {k:'maxDen',label:'Denominators up to',type:'num',min:2,max:50,def:20,show:s=>s.unit!=='cgl'},
     {k:'dir',label:'Direction',type:'seg',opts:[['f2p','Fraction → %'],['p2f','% → fraction'],['mix','Mix']],def:'f2p'}],
-  presets:[['1/2 – 1/10',{maxDen:10}],['up to 1/20',{maxDen:20}],['up to 1/30',{maxDen:30}]],
-  gen(s){const den=R(2,Math.max(2,s.maxDen));let num=1;if(s.unit==='all'){do{num=R(1,den-1);}while(gcd(num,den)!==1);}const dir=s.dir==='mix'?pick(['f2p','p2f']):s.dir;return {num,den,dir};},
+  presets:[['CGL list',{unit:'cgl'}],['1/2 – 1/10',{unit:'all',maxDen:10}],['up to 1/20',{unit:'all',maxDen:20}],['1/n up to 1/30',{unit:'unit',maxDen:30}]],
+  gen(s){let num=1,den;if(s.unit==='cgl'){[num,den]=pick(CGL_FRACS);}else{den=R(2,Math.max(2,s.maxDen));if(s.unit==='all'){do{num=R(1,den-1);}while(gcd(num,den)!==1);}}const dir=s.dir==='mix'?pick(['f2p','p2f']):s.dir;return {num,den,dir};},
+  fits(p,s){if(s.unit==='cgl')return CGL_FRACS.some(([n,d])=>n===p.num&&d===p.den);if(s.unit==='unit'&&p.num!==1)return false;return p.den<=s.maxDen&&(s.dir==='mix'||p.dir===s.dir);},
   build({num,den,dir}){const pm=pctMixed(num,den),v=100*num/den,key=`f:${num}/${den}:${dir}`;
     if(dir==='p2f')return {text:`${pm.html}% = <span class="blank">?</span>`,label:'as a fraction (lowest terms)',ans:`${num}/${den}`,needsSlash:true,key,
       check:str=>{const m=/^(\d+)\/(\d+)$/.exec(str);return !!m&&Number(m[2])>0&&Number(m[1])*den===Number(m[2])*num;},explain:()=>fracExplain(num,den,'p2f'),choices:()=>fracChoices(num,den)};
@@ -886,7 +957,7 @@ function distract(ans){
   shuffle(c).forEach(v=>{if(out.size<3&&v!==String(ans))out.add(v);});
   return shuffle([String(ans),...out]);
 }
-if(typeof module!=='undefined')module.exports={DRILLS,DR,defaults,sanitize,distract,carryCols,pctMixed,isTerm,CYC};
+if(typeof module!=='undefined')module.exports={CGL_FRACS,DRILLS,DR,defaults,sanitize,distract,carryCols,pctMixed,isTerm,CYC};
 
 </script>
 <script>
@@ -985,9 +1056,10 @@ const LEARN=[
  {n:'Same change to both numbers',r:'The gap is unchanged if you add the same amount to both',ex:[['803 − 497','add 3 to both','806 − 500','306']]},
  {n:'Count up',ex:[['1003 − 768','768 → 770 (+2)','770 → 800 (+30)','800 → 1003 (+203)','235']]}
  ]},
-{id:'fractions',i:'10',title:'Fractions ↔ percentages',drill:'frac',blurb:'1/1 to 1/30 and how to build multiples',
+{id:'fractions',i:'10',title:'Fractions ↔ percentages',drill:'frac',blurb:'The CGL must-know list, 1/1 to 1/30, and how to build multiples',
  intro:'Most percentage, profit-loss, ratio and DI questions become one-step calculations once these values are automatic.',
  m:[
+ {n:'The CGL must-know list',r:'Learn these cold: they turn up in percentage, profit-loss, SI-CI, ratio and DI questions every year.',b:'<div data-gen="cglfrac"></div>'},
  {n:'The 1/1 to 1/30 table',b:'<div data-gen="fractable"></div>'},
  {n:'Build multiples from the unit fraction',ex:[['3/8','1/8 = 12.5%','× 3','37.5%'],['5/6','1/6 = 16⅔%','× 5','83⅓%'],['2/7','1/7 = 14²⁄₇%','× 2','28⁴⁄₇% ≈ 28.57%']]},
  {n:'Use the complement',ex:[['7/8','100 − 12.5','87.5%'],['8/9','100 − 11.11','88.89%']]},
@@ -1043,10 +1115,10 @@ const LEARN=[
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const HOSTED_URL="https://harshyadav812.github.io/calc_booster/";
 const STORE='cgl-calc-booster-v1';
-const blank=()=>({v:2,xp:0,correct:0,attempts:0,days:{},drills:{},facts:{},badges:{},settings:{},
+const blank=()=>({v:3,xp:0,correct:0,attempts:0,days:{},drills:{},facts:{},badges:{},settings:{},
   prefs:{sound:true,haptics:true,instant:false,fadeEasy:true,keypad:'calc',theme:'system',style:'type',mode:'sprint',sprint:60,target:20,goal:100,installHidden:false},sets:{t:{},sq:{}},seen:{},read:{}});
 let S=load();
-function merge(o){const b=blank();if(o&&o.facts&&typeof o.facts==='object'){for(const k of Object.keys(o.facts)){const f=o.facts[k];if(!f||typeof f!=='object'||/[<>&]/.test(JSON.stringify(f.p||{})))delete o.facts[k];}}if(o&&o.prefs)o.prefs.goal=Number(o.prefs.goal)||100;return Object.assign(b,o,{prefs:Object.assign(b.prefs,o.prefs||{}),sets:Object.assign(b.sets,o.sets||{})});}
+function merge(o){const b=blank();if(o&&(o.v||0)<3){if(o.settings&&o.settings.frac)o.settings.frac.unit='cgl';o.v=3;}if(o&&o.facts&&typeof o.facts==='object'){for(const k of Object.keys(o.facts)){const f=o.facts[k];if(!f||typeof f!=='object'||/[<>&]/.test(JSON.stringify(f.p||{})))delete o.facts[k];}}if(o&&o.prefs)o.prefs.goal=Number(o.prefs.goal)||100;return Object.assign(b,o,{prefs:Object.assign(b.prefs,o.prefs||{}),sets:Object.assign(b.sets,o.sets||{})});}
 function load(){try{const raw=localStorage.getItem(STORE);if(raw)return merge(JSON.parse(raw));}catch(e){}return blank();}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
 const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1,2)}-${pad(d.getDate(),2)}`;
@@ -1102,12 +1174,14 @@ async function doInstall(){if(!installEvt)return;installEvt.prompt();try{await i
 function refreshHeader(){const L=level(S.xp),a=xpAt(L),b=xpAt(L+1);$('#lvlNum').textContent='L'+L;$('#lvlBar').style.width=((S.xp-a)/(b-a)*100)+'%';}
 
 /* ---------- routing ---------- */
-const VIEWS=['home','learn','charts','stats','result'];
+const VIEWS=['home','learn','charts','notes','stats','result'];
 let curRoute=null;
 function show(v){VIEWS.forEach(x=>$('#view-'+x).hidden=x!==v);const tab=v==='result'?'home':v;$$('[data-view]').forEach(b=>{const on=b.dataset.view===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo(0,0);}
 function go(h){if(G)endGame(true);route(h);try{if(location.hash.slice(1)!==h)location.hash=h;}catch(e){}}
-function route(h){if(h===undefined)h=location.hash.slice(1);curRoute=h;
-  if(h==='learn'){renderLearnIndex();show('learn');}
+function route(h){if(h===undefined)h=location.hash.slice(1);closeNoteEditor();curRoute=h;
+  if(h==='notes'){renderNotes();show('notes');}
+  else if(h.startsWith('note-')){$('#view-notes').innerHTML='';openNote(h.slice(5));show('notes');}
+  else if(h==='learn'){renderLearnIndex();show('learn');}
   else if(h.startsWith('learn-')){renderChapter(h.slice(6));show('learn');}
   else if(h==='charts'){renderCharts();show('charts');}
   else if(h==='progress'){renderStats();show('stats');}
@@ -1227,7 +1301,7 @@ function openSettings(){
     <div class="sheet-sec"><span class="eyebrow">Theme</span>${segHTML('theme',[['system','Match device'],['light','Light'],['dark','Dark']],p.theme,'pseg')}</div>
     <div class="sheet-sec"><span class="eyebrow">Daily goal (correct answers)</span>${segHTML('goal',[[50,'50'],[100,'100'],[150,'150'],[250,'250'],[400,'400']],p.goal,'pseg')}</div>
     ${inst?`<div class="sheet-sec"><span class="eyebrow">Install</span><p style="margin:0 0 8px;font-size:.88rem"><b>${inst.title}.</b> ${inst.text}</p>${inst.btn?`<button class="btn pri" id="setInst">${I.download} ${inst.btn}</button>`:''}${inst.link?`<a class="btn" href="${inst.link}" target="_blank" rel="noopener">Open installable version</a>`:''}</div>`:isStandalone()?`<div class="sheet-sec"><span class="eyebrow">Install</span><p style="margin:0;font-size:.88rem">Running as an installed app.</p></div>`:''}
-    <div class="sheet-sec"><span class="eyebrow">Backup</span><p style="margin:0 0 8px;font-size:.85rem" class="muted">Progress is stored on this device only. Copy this code to keep it safe or move it to another device, then paste it there and press Restore.</p>
+    <div class="sheet-sec"><span class="eyebrow">Backup</span><p style="margin:0 0 8px;font-size:.85rem" class="muted">Progress is stored on this device only (notes have their own Export button on the Notes page). Copy this code to keep it safe or move it to another device, then paste it there and press Restore.</p>
       <textarea class="backup" id="bk" spellcheck="false" aria-label="Backup code"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="bkCopy">Copy</button><button class="btn sm" id="bkLoad">Restore pasted code</button><span id="resetZone"><button class="btn sm ghost" id="bkReset" style="color:var(--bad)">Reset all progress</button></span></div></div>
    </div>`);
@@ -1501,6 +1575,7 @@ function renderResult(g,el,net,best,badges){
 /* ---------- tricks ---------- */
 function genBlock(kind){
   if(kind==='cubetable'){let out='';for(const [a,b] of [[1,10],[11,20]]){let r1='<tr><th>n</th>',r2='<tr><th>n³</th>';for(let i=a;i<=b;i++){r1+=`<td>${i}</td>`;r2+=`<td>${i**3}</td>`;}out+=`<div class="tablewrap"><table class="t">${r1}</tr>${r2}</tr></table></div>`;}return out;}
+  if(kind==='cglfrac')return cglFracHTML();
   if(kind==='fractable'){let rows='';for(let n=1;n<=30;n++){const p=pctMixed(1,n);rows+=`<tr><td>1/${n}</td><td>${p.html}%</td><td>${(100/n).toFixed(2)}%</td></tr>`;}return `<div class="tablewrap"><table class="t"><tr><th>Fraction</th><th>Exact</th><th>Decimal</th></tr>${rows}</table></div>`;}
   return '';
 }
@@ -1525,7 +1600,10 @@ function renderChapter(id){
 }
 
 /* ---------- charts ---------- */
-let CH={tab:'tables',view:'one',n:12,from:2,to:30,upto:10,sqTo:50,hide:false};
+let CH={tab:'tables',view:'one',fview:'cgl',n:12,from:2,to:30,upto:10,sqTo:50,hide:false};
+/* the CGL must-know fractions, grouped by denominator; av wraps each answer (blurred in self-test) */
+function cglFracHTML(av=v=>v){const by={};CGL_FRACS.forEach(([n,d])=>(by[d]=by[d]||[]).push(n));
+  return `<div class="tgrid fgrid">${Object.keys(by).map(Number).map(d=>`<div class="card tcard"><h4>÷ ${d}</h4>${by[d].map(n=>{const pm=pctMixed(n,d),dec=isTerm(n,d)?'':`<small class="muted"> ≈ ${(100*n/d).toFixed(2)}</small>`;return `<div class="rr"><span>${n}/${d}</span>${av(pm.html+'%'+dec)}</div>`;}).join('')}</div>`).join('')}</div>`;}
 try{Object.assign(CH,JSON.parse(localStorage.getItem(STORE+'-charts')||'{}'));}catch(e){}
 function renderCharts(){
   const tabs=[['tables','Tables'],['squares','Squares'],['cubes','Cubes'],['fractions','Fractions %'],['powers','Powers'],['roots','Roots']];
@@ -1540,7 +1618,8 @@ function renderCharts(){
   else if(CH.tab==='squares'){ctrl=`<div class="fld"><span>Up to</span>${segHTML('sqTo',[[30,'30'],[50,'50'],[100,'100']],CH.sqTo,'cseg')}</div>`;
     body=`<div class="vgrid">${Array.from({length:CH.sqTo},(_,i)=>i+1).map(n=>`<div class="card vcell"><span class="k">${n}²</span><span class="v">${av(n*n)}</span></div>`).join('')}</div>`;}
   else if(CH.tab==='cubes')body=`<div class="vgrid">${Array.from({length:30},(_,i)=>i+1).map(n=>`<div class="card vcell"><span class="k">${n}³</span><span class="v">${av(n**3)}</span></div>`).join('')}</div>`;
-  else if(CH.tab==='fractions')body=`<div class="vgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${Array.from({length:30},(_,i)=>i+1).map(n=>`<div class="card vcell"><span class="k">1/${n}</span><span class="v">${av(pctMixed(1,n).html+'%')}</span></div>`).join('')}</div>`;
+  else if(CH.tab==='fractions'){ctrl=`<div class="fld"><span>Show</span>${segHTML('fview',[['cgl','CGL must-know'],['unit','1/1 to 1/30']],CH.fview,'cseg')}</div>`;
+    body=CH.fview==='cgl'?cglFracHTML(av):`<div class="vgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${Array.from({length:30},(_,i)=>i+1).map(n=>`<div class="card vcell"><span class="k">1/${n}</span><span class="v">${av(pctMixed(1,n).html+'%')}</span></div>`).join('')}</div>`;}
   else if(CH.tab==='powers'){const rows=[[2,12],[3,8],[4,6],[5,6],[6,5],[7,5],[8,4],[9,4],[11,4],[12,3],[13,3],[15,3]];
     body=`<div class="tgrid">${rows.map(([b,m])=>`<div class="card tcard"><h4>Powers of ${b}</h4>${Array.from({length:m},(_,j)=>`<div class="rr"><span>${b}<sup>${j+1}</sup></span>${av(b**(j+1))}</div>`).join('')}</div>`).join('')}</div>`;}
   else body=`<div class="vgrid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${Array.from({length:19},(_,i)=>i+2).filter(n=>!Number.isInteger(Math.sqrt(n))).map(n=>`<div class="card vcell"><span class="k">√${n}</span><span class="v">${av(Math.sqrt(n).toFixed(3))}</span></div>`).join('')}${[2,3,4,5,6,7,9,10].map(n=>`<div class="card vcell"><span class="k">∛${n}</span><span class="v">${av(Math.cbrt(n).toFixed(3))}</span></div>`).join('')}</div>`;
@@ -1551,7 +1630,7 @@ function renderCharts(){
   const persist=()=>{try{localStorage.setItem(STORE+'-charts',JSON.stringify(CH));}catch(e){}};
   const re=()=>{persist();const y=window.scrollY;renderCharts();window.scrollTo(0,y);};
   $$('#view-charts [data-tab]').forEach(b=>b.addEventListener('click',()=>{CH.tab=b.dataset.tab;re();}));
-  $$('#view-charts .cseg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k,v=b.dataset.v;CH[k]=k==='hide'?v==='1':k==='view'?v:Number(v);re();}));
+  $$('#view-charts .cseg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k,v=b.dataset.v;CH[k]=k==='hide'?v==='1':k==='view'||k==='fview'?v:Number(v);re();}));
   wireSteppers($('#view-charts'),(k,v)=>{CH[k]=v;re();});
   const tp=$('#tPrev'),tn=$('#tNext');if(tp){tp.addEventListener('click',()=>{CH.n=Math.max(1,CH.n-1);re();});tn.addEventListener('click',()=>{CH.n=CH.n+1;re();});}
   $('#chartBody').addEventListener('click',e=>{const a=e.target.closest('.ansv');if(a)a.classList.toggle('peek');});
@@ -1584,7 +1663,289 @@ function renderStats(){
 /* ---------- boot ---------- */
 applyTheme();refreshHeader();
 if(location.hash==='#play'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
-route();
+// notes.js loads after this file, so the first route waits for every script
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>route());else setTimeout(()=>route());
+
+</script>
+<script>
+"use strict";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+/* ======================= Notes: your own tips, drawings and pictures =======================
+   Stored in IndexedDB (falls back to localStorage). Note HTML is always passed through
+   cleanHTML() before it is saved or shown, so imported or pasted content can't run scripts. */
+
+/* ---------- storage ---------- */
+const NOTES_LS=STORE+'-notes';
+const NDB={p:null,
+  open(){if(this.p)return this.p;this.p=new Promise(res=>{try{const r=indexedDB.open('cgl-calc-booster-notes',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('notes',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null);}catch(e){res(null);}});return this.p;},
+  lsAll(){try{return JSON.parse(localStorage.getItem(NOTES_LS)||'[]');}catch(e){return [];}},
+  lsPut(arr){try{localStorage.setItem(NOTES_LS,JSON.stringify(arr));return true;}catch(e){return false;}},
+  async all(){const db=await this.open();if(!db)return this.lsAll();
+    return new Promise(res=>{try{const r=db.transaction('notes').objectStore('notes').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}catch(e){res([]);}});},
+  async get(id){const db=await this.open();if(!db)return this.lsAll().find(n=>n.id===id)||null;
+    return new Promise(res=>{try{const r=db.transaction('notes').objectStore('notes').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);}catch(e){res(null);}});},
+  async put(n){const db=await this.open();if(!db){const a=this.lsAll().filter(x=>x.id!==n.id);a.push(n);return this.lsPut(a);}
+    return new Promise(res=>{try{const tx=db.transaction('notes','readwrite');tx.objectStore('notes').put(n);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false);}catch(e){res(false);}});},
+  async del(id){const db=await this.open();if(!db)return this.lsPut(this.lsAll().filter(x=>x.id!==id));
+    return new Promise(res=>{try{const tx=db.transaction('notes','readwrite');tx.objectStore('notes').delete(id);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);}catch(e){res(false);}});}};
+
+/* ---------- sanitiser: allow-list of tags and attributes ---------- */
+const N_KEEP=new Set(['B','STRONG','I','EM','U','H3','H4','P','DIV','BR','UL','OL','LI','SPAN','FIGURE','IMG','MARK']);
+const N_DROP=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','SVG','MATH','TEMPLATE','NOSCRIPT','BUTTON','INPUT','TEXTAREA','SELECT','FORM','VIDEO','AUDIO','CANVAS']);
+const IMG_SRC=/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+function cleanHTML(html){
+  const doc=new DOMParser().parseFromString(`<body>${html||''}</body>`,'text/html'),out=document.createElement('div');
+  const copy=(node,into)=>{for(const c of node.childNodes){
+    if(c.nodeType===3){into.appendChild(document.createTextNode(c.nodeValue));continue;}
+    if(c.nodeType!==1||N_DROP.has(c.tagName))continue;
+    if(!N_KEEP.has(c.tagName)){copy(c,into);continue;}
+    if(c.tagName==='IMG'){const s=c.getAttribute('src')||'';if(IMG_SRC.test(s)){const im=document.createElement('img');im.src=s;im.alt='';into.appendChild(im);}continue;}
+    const el=document.createElement(c.tagName);
+    if(c.tagName==='FIGURE'){el.className='nimg';el.contentEditable='false';const w=/width:\s*(\d{1,3}(?:\.\d+)?)%/.exec(c.getAttribute('style')||'');el.style.width=(w?Math.min(100,Math.max(10,+w[1])):100)+'%';}
+    if(c.tagName==='SPAN'){const m=/background-color:\s*(rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|#[0-9a-f]{3,8})/i.exec(c.getAttribute('style')||'');if(m)el.style.backgroundColor=m[1];}
+    copy(c,el);
+    if(c.tagName==='FIGURE'&&!el.querySelector('img'))continue;
+    into.appendChild(el);}};
+  copy(doc.body,out);return out.innerHTML;
+}
+const noteText=html=>{const d=document.createElement('div');d.innerHTML=cleanHTML(html);d.querySelectorAll('li,p,div,h3,h4,br,figure').forEach(e=>{e.before(' ');e.after(' ');});return d.textContent.replace(/\s+/g,' ').trim();};
+const noteImgs=html=>(cleanHTML(html).match(/<img /g)||[]).length;
+const newNoteId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmtDate=t=>{const d=new Date(t),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([], {day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'});};
+
+/* ---------- list ---------- */
+const NI={
+  pen:ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>'),
+  plus:ic('<path d="M12 5v14M5 12h14"/>'),img:ic('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>'),
+  trash:ic('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),undo:ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  eraser:ic('<path d="m7 21-4-4 10-10 7 7-7 7z"/><path d="M22 21H7"/>'),list:ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'),
+  upload:ic('<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>')};
+let NQ='';
+async function renderNotes(){
+  const v=$('#view-notes');const all=(await NDB.all()).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  if(curRoute!=='notes')return;
+  const q=NQ.trim().toLowerCase();
+  const list=q?all.filter(n=>(n.title+' '+noteText(n.html)).toLowerCase().includes(q)):all;
+  v.innerHTML=`<div class="pagehead"><h1>Notes</h1><p>Your own tips and tricks, with drawings and pictures. Saved on this device.</p></div>
+   <div class="notebar"><input type="search" id="nSearch" class="nsearch" placeholder="Search notes" value="${esc(NQ)}" aria-label="Search notes">
+     <button class="btn pri" id="nNew">${NI.plus} New note</button></div>
+   ${all.length?'':`<div class="card nempty"><b>No notes yet</b><p class="muted">Write down shortcuts that click for you, sketch a method by hand, or paste a screenshot of a question you got wrong. Pictures can be resized and drawn on.</p></div>`}
+   ${all.length&&!list.length?`<p class="muted">No note matches “${esc(NQ)}”.</p>`:''}
+   <div class="nlist">${list.map(n=>{const tx=noteText(n.html),im=noteImgs(n.html);return `<button class="card ncard" data-id="${esc(n.id)}">
+     <b>${esc(n.title||'Untitled note')}</b><span class="snip">${esc(tx.slice(0,140))||'<i class="muted">No text</i>'}</span>
+     <span class="meta">${fmtDate(n.updated)}${im?` · ${im} picture${im>1?'s':''}`:''}</span></button>`;}).join('')}</div>
+   ${all.length?`<div class="nfoot"><button class="btn sm" id="nExport">${I.download} Export notes</button><label class="btn sm">${NI.upload} Import<input type="file" id="nImport" accept="application/json,.json" hidden></label></div>`:`<div class="nfoot"><label class="btn sm">${NI.upload} Import notes<input type="file" id="nImport" accept="application/json,.json" hidden></label></div>`}`;
+  $('#nNew').addEventListener('click',async()=>{const n={id:newNoteId(),title:'',html:'',created:Date.now(),updated:Date.now()};await NDB.put(n);go('note-'+n.id);});
+  const s=$('#nSearch');s.addEventListener('input',()=>{NQ=s.value;clearTimeout(s._t);s._t=setTimeout(async()=>{await renderNotes();const s2=$('#nSearch');if(s2){s2.focus();s2.setSelectionRange(s2.value.length,s2.value.length);}},180);});
+  $$('.ncard',v).forEach(c=>c.addEventListener('click',()=>go('note-'+c.dataset.id)));
+  const ex=$('#nExport');if(ex)ex.addEventListener('click',()=>exportNotes(all));
+  $('#nImport').addEventListener('change',e=>importNotes(e.target.files[0]));
+}
+function exportNotes(all){
+  try{const blob=new Blob([JSON.stringify({app:'cgl-calc-booster-notes',v:1,notes:all})],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`calc-booster-notes-${today()}.json`;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);toast('Notes file saved to your downloads');}
+  catch(e){toast('Could not export here. Open the installed app and try again.',3200);}
+}
+async function importNotes(file){
+  if(!file)return;
+  try{const o=JSON.parse(await file.text());if(!o||o.app!=='cgl-calc-booster-notes'||!Array.isArray(o.notes))throw 0;
+    const have=new Map((await NDB.all()).map(n=>[n.id,n]));let added=0;
+    for(const n of o.notes){if(!n||typeof n.id!=='string'||!/^[\w-]{1,40}$/.test(n.id))continue;
+      const clean={id:n.id,title:String(n.title||'').slice(0,200),html:cleanHTML(String(n.html||'')),created:+n.created||Date.now(),updated:+n.updated||Date.now()};
+      const old=have.get(clean.id);if(old&&old.updated>=clean.updated)continue;if(await NDB.put(clean))added++;}
+    toast(added?`Imported ${added} note${added>1?'s':''}`:'Nothing new in that file');renderNotes();}
+  catch(e){toast('That is not a Calc Booster notes file.',3000);}
+}
+
+/* ---------- editor ---------- */
+let NE=null; // {id,note,dirty,timer,sel,range}
+async function openNote(id){
+  const v=$('#view-notes');const n=await NDB.get(id);
+  if(!n){toast('That note no longer exists');go('notes');return;}
+  if(curRoute!=='note-'+id)return;
+  NE={id,note:n,dirty:false,timer:0,sel:null,range:null};
+  v.innerHTML=`<div class="nedit">
+    <div class="nhead"><button class="iconbtn" id="nBack" aria-label="Back to notes">${I.back}</button>
+      <input class="ntitle" id="nTitle" placeholder="Title" maxlength="200" value="${esc(n.title)}" aria-label="Note title">
+      <span class="nstat" id="nStat" aria-live="polite"></span>
+      <button class="iconbtn" id="nDel" aria-label="Delete note">${NI.trash}</button></div>
+    <div class="ntools" role="toolbar" aria-label="Formatting">
+      <button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button><button data-cmd="underline" aria-label="Underline"><u>U</u></button>
+      <button data-cmd="h3" aria-label="Heading">H</button><button data-cmd="hl" aria-label="Highlight"><span class="hlswatch">ab</span></button>
+      <button data-cmd="insertUnorderedList" aria-label="Bullet list">${NI.list}</button>
+      <span class="sep"></span>
+      <label class="tbtn" aria-label="Add picture">${NI.img}<span>Picture</span><input type="file" id="nFile" accept="image/*" multiple hidden></label>
+      <button data-cmd="draw" aria-label="Add a drawing">${NI.pen}<span>Draw</span></button></div>
+    <div class="nwrap" id="nWrap">
+      <div class="nbody" id="nBody" contenteditable="true" spellcheck="true" aria-label="Note" data-ph="Write a trick, paste a picture (Ctrl+V or long-press → Paste), or tap Draw."></div>
+      <div class="imgsel" id="imgSel" hidden><span class="rsz" id="imgRsz" aria-hidden="true"></span>
+        <div class="imgbar"><button data-w="35">S</button><button data-w="60">M</button><button data-w="100">Full</button><button data-act="draw">${NI.pen} Draw on it</button><button data-act="del" aria-label="Remove picture">${NI.trash}</button></div></div>
+    </div></div>`;
+  const body=$('#nBody');body.innerHTML=cleanHTML(n.html);
+  $('#nBack').addEventListener('click',()=>go('notes'));
+  $('#nDel').addEventListener('click',()=>confirmDelete());
+  $('#nTitle').addEventListener('input',markDirty);
+  body.addEventListener('input',()=>{markDirty();placeSel();});
+  document.addEventListener('selectionchange',trackRange);
+  body.addEventListener('paste',onPaste);
+  body.addEventListener('dragover',e=>{if([...e.dataTransfer.items].some(i=>i.kind==='file'))e.preventDefault();});
+  body.addEventListener('drop',e=>{const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;e.preventDefault();
+    const r=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;if(r)NE.range=r;addFiles(fs);});
+  body.addEventListener('click',e=>{const f=e.target.closest('figure.nimg');selectFig(f||null);});
+  body.addEventListener('keydown',e=>{if(NE.sel&&(e.key==='Backspace'||e.key==='Delete')){e.preventDefault();removeFig(NE.sel);}});
+  $$('.ntools [data-cmd]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>toolCmd(b.dataset.cmd));});
+  $('#nFile').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value='';});
+  const bar=$('#imgSel');
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
+  $$('.imgbar [data-w]',bar).forEach(b=>b.addEventListener('click',()=>{if(!NE.sel)return;NE.sel.style.width=b.dataset.w+'%';placeSel();markDirty();}));
+  $('.imgbar [data-act="del"]',bar).addEventListener('click',()=>NE.sel&&removeFig(NE.sel));
+  $('.imgbar [data-act="draw"]',bar).addEventListener('click',()=>{const f=NE.sel;if(f)openDraw(f.querySelector('img').src,url=>{f.querySelector('img').src=url;markDirty();placeSel();});});
+  setupResize();
+  window.addEventListener('resize',placeSel);
+  if(!n.title&&!n.html)$('#nTitle').focus();
+  setStat('');
+}
+function closeNoteEditor(){if(!NE)return;flushNote(true);document.removeEventListener('selectionchange',trackRange);window.removeEventListener('resize',placeSel);NE=null;}
+function trackRange(){if(!NE)return;const s=document.getSelection(),b=$('#nBody');if(s&&s.rangeCount&&b&&b.contains(s.anchorNode))NE.range=s.getRangeAt(0).cloneRange();}
+function setStat(t){const s=$('#nStat');if(s)s.textContent=t;}
+function markDirty(){if(!NE)return;NE.dirty=true;setStat('Saving…');clearTimeout(NE.timer);NE.timer=setTimeout(()=>flushNote(),600);}
+async function flushNote(leaving){
+  if(!NE)return;clearTimeout(NE.timer);const e=NE,b=$('#nBody'),t=$('#nTitle');
+  if(b&&t){e.note.title=t.value.trim().slice(0,200);e.note.html=cleanHTML(b.innerHTML);}
+  const empty=!e.note.title&&!noteText(e.note.html)&&!noteImgs(e.note.html);
+  if(leaving&&empty){await NDB.del(e.id);return;}
+  if(!e.dirty)return;e.dirty=false;e.note.updated=Date.now();
+  const ok=await NDB.put(e.note);
+  if(NE===e)setStat(ok?'Saved':'Not saved: storage full');
+  if(!ok)toast('Could not save. Your device storage may be full; remove some pictures.',3600);
+}
+function confirmDelete(){
+  const root=openSheet(`<div class="sheet-head"><h2>Delete this note?</h2><button class="iconbtn" data-act="close" aria-label="Close">${I.x}</button></div>
+   <div class="sheet-body"><p style="margin:0">“${esc(($('#nTitle').value||'Untitled note'))}” and its pictures will be removed from this device. This can’t be undone.</p></div>
+   <div class="sheet-foot"><button class="btn" data-act="close">Keep it</button><button class="btn pri big" id="nDelYes">${NI.trash} Delete</button></div>`);
+  $('#nDelYes',root).addEventListener('click',async()=>{const id=NE&&NE.id;closeSheet();if(!id)return;clearTimeout(NE.timer);NE.dirty=false;document.removeEventListener('selectionchange',trackRange);NE=null;await NDB.del(id);toast('Note deleted');go('notes');});
+}
+function toolCmd(c){
+  const b=$('#nBody');if(c==='draw'){openDraw(null,url=>insertFig(url,100));return;}
+  b.focus();if(NE.range){const s=document.getSelection();s.removeAllRanges();s.addRange(NE.range);}
+  try{if(c==='h3'){const inH=(()=>{let n=document.getSelection().anchorNode;while(n&&n!==b){if(n.nodeName==='H3')return true;n=n.parentNode;}return false;})();document.execCommand('formatBlock',false,inH?'div':'h3');}
+    else if(c==='hl'){const cur=document.queryCommandValue('hiliteColor')||document.queryCommandValue('backColor');const on=/255,\s*229,\s*138|ffe58a/i.test(cur);document.execCommand('hiliteColor',false,on?'transparent':'#ffe58a');}
+    else document.execCommand(c,false,null);}catch(e){}
+  markDirty();
+}
+/* --- pictures --- */
+function onPaste(e){
+  const cd=e.clipboardData;if(!cd)return;
+  const files=[...cd.items].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);
+  e.preventDefault();
+  if(files.length){addFiles(files);return;}
+  const html=cd.getData('text/html');
+  const imgs=html?[...new DOMParser().parseFromString(html,'text/html').querySelectorAll('img')].map(i=>i.getAttribute('src')).filter(s=>IMG_SRC.test(s||'')):[];
+  const text=cd.getData('text/plain');
+  if(text)document.execCommand('insertText',false,text);
+  imgs.forEach(s=>insertFig(s,60));
+  if(!text&&!imgs.length&&html)toast('Pictures copied from web pages can’t be pasted. Save the picture and add it with the Picture button.',3600);
+}
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const im=await loadImg(url),max=1600,k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+    const keepPng=file.type==='image/png'&&file.size<350e3&&k===1;
+    if(keepPng||(file.type==='image/gif'&&file.size<1e6))return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file);});
+    const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',.85);}
+  finally{URL.revokeObjectURL(url);}
+}
+async function addFiles(files){
+  for(const f of files){if(!f.type.startsWith('image/'))continue;try{insertFig(await shrink(f),60);}catch(e){toast('Could not read that picture');}}
+}
+function insertFig(src,w){
+  if(!NE||!IMG_SRC.test(src))return;const b=$('#nBody');
+  const fig=document.createElement('figure');fig.className='nimg';fig.contentEditable='false';fig.style.width=w+'%';
+  const im=document.createElement('img');im.src=src;im.alt='';fig.appendChild(im);
+  const after=document.createElement('div');after.appendChild(document.createElement('br'));
+  let r=NE.range&&b.contains(NE.range.startContainer)?NE.range:null;
+  if(r){r.deleteContents();let blk=r.startContainer;while(blk&&blk.parentNode!==b)blk=blk.parentNode;
+    if(blk&&blk!==b){b.insertBefore(fig,blk.nextSibling);}else{r.insertNode(fig);}}
+  else b.appendChild(fig);
+  fig.after(after);
+  const s=document.getSelection(),nr=document.createRange();nr.setStart(after,0);nr.collapse(true);s.removeAllRanges();s.addRange(nr);NE.range=nr;
+  markDirty();im.addEventListener('load',placeSel);
+}
+function removeFig(f){const nx=f.nextSibling;f.remove();if(nx&&nx.nodeName==='DIV'&&!nx.textContent&&nx.childNodes.length<=1&&!nx.previousSibling)nx.remove();selectFig(null);markDirty();}
+function selectFig(f){if(!NE)return;$$('#nBody figure.on').forEach(x=>x.classList.remove('on'));NE.sel=f;if(f)f.classList.add('on');placeSel();}
+function placeSel(){
+  const box=$('#imgSel');if(!box||!NE)return;const f=NE.sel;
+  if(!f||!f.isConnected){box.hidden=true;if(f)NE.sel=null;return;}
+  const w=$('#nWrap').getBoundingClientRect(),r=f.getBoundingClientRect();
+  box.hidden=false;Object.assign(box.style,{left:(r.left-w.left)+'px',top:(r.top-w.top)+'px',width:r.width+'px',height:r.height+'px'});
+}
+function setupResize(){
+  const h=$('#imgRsz');let st=null;
+  h.addEventListener('pointerdown',e=>{if(!NE||!NE.sel)return;e.preventDefault();h.setPointerCapture(e.pointerId);st={x:e.clientX,w:NE.sel.getBoundingClientRect().width,W:$('#nBody').clientWidth-2};});
+  h.addEventListener('pointermove',e=>{if(!st||!NE||!NE.sel)return;const pct=Math.min(100,Math.max(12,(st.w+e.clientX-st.x)/st.W*100));NE.sel.style.width=pct.toFixed(1)+'%';placeSel();});
+  const end=()=>{if(st){st=null;markDirty();}};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+}
+
+/* ---------- drawing pad ---------- */
+const PEN_COLORS=['#122036','#e2621b','#2a55c4','#0c8766','#cc3333'];
+function openDraw(baseSrc,onDone){
+  const wrap=document.createElement('div');wrap.className='drawwrap';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Drawing pad');
+  wrap.innerHTML=`<div class="drawbar">
+     <button class="iconbtn" data-a="cancel" aria-label="Cancel drawing">${I.x}</button>
+     <div class="pens">${PEN_COLORS.map((c,i)=>`<button class="pen${i===0?' on':''}" data-c="${c}" style="--c:${c}" aria-label="Pen colour ${i+1}"></button>`).join('')}
+       <button class="pen er" data-c="erase" aria-label="Eraser">${NI.eraser}</button></div>
+     <div class="sizes">${[2,5,10].map((s,i)=>`<button class="sz${i===1?' on':''}" data-s="${s}" aria-label="Pen size ${s}"><i style="width:${s+3}px;height:${s+3}px"></i></button>`).join('')}</div>
+     <button class="iconbtn" data-a="undo" aria-label="Undo">${NI.undo}</button>
+     <button class="btn sm" data-a="clear">Clear</button>
+     <button class="btn pri sm" data-a="done">Done</button></div>
+   <div class="drawstage"><div class="canvases"><canvas class="cbase"></canvas><canvas class="cink"></canvas></div></div>`;
+  document.body.appendChild(wrap);document.body.classList.add('drawing');
+  const stage=$('.drawstage',wrap),holder=$('.canvases',wrap),cb=$('.cbase',wrap),ci=$('.cink',wrap),xb=cb.getContext('2d'),xi=ci.getContext('2d');
+  let W,H,base=null,color=PEN_COLORS[0],size=5,undo=[],drawing=null,blank=!baseSrc;
+  const fit=()=>{const sw=stage.clientWidth-16,sh=stage.clientHeight-16,k=Math.min(sw/W,sh/H);holder.style.width=Math.floor(W*k)+'px';holder.style.height=Math.floor(H*k)+'px';};
+  const init=async()=>{
+    if(baseSrc){try{base=await loadImg(baseSrc);}catch(e){base=null;}}
+    if(base){const k=Math.min(1,1600/Math.max(base.naturalWidth,base.naturalHeight));W=Math.round(base.naturalWidth*k);H=Math.round(base.naturalHeight*k);}
+    else{const dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round((stage.clientWidth-16)*dpr);H=Math.round((stage.clientHeight-16)*dpr);}
+    [cb,ci].forEach(c=>{c.width=W;c.height=H;});
+    xb.fillStyle='#ffffff';xb.fillRect(0,0,W,H);if(base)xb.drawImage(base,0,0,W,H);
+    fit();};
+  init();
+  const ro=new ResizeObserver(()=>W&&fit());ro.observe(stage);
+  const pt=e=>{const r=ci.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};};
+  const lw=()=>size*Math.max(1,W/700);
+  ci.addEventListener('pointerdown',e=>{e.preventDefault();ci.setPointerCapture(e.pointerId);
+    undo.push(xi.getImageData(0,0,W,H));if(undo.length>25)undo.shift();
+    const p=pt(e);drawing={last:p,mid:p};
+    xi.globalCompositeOperation=color==='erase'?'destination-out':'source-over';xi.strokeStyle=color==='erase'?'#000':color;
+    xi.lineWidth=color==='erase'?lw()*4:lw();xi.lineCap='round';xi.lineJoin='round';
+    xi.beginPath();xi.arc(p.x,p.y,xi.lineWidth/2,0,Math.PI*2);xi.fillStyle=xi.strokeStyle;xi.fill();});
+  ci.addEventListener('pointermove',e=>{if(!drawing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ev of evs){const p=pt(ev),m={x:(drawing.last.x+p.x)/2,y:(drawing.last.y+p.y)/2};
+      xi.beginPath();xi.moveTo(drawing.mid.x,drawing.mid.y);xi.quadraticCurveTo(drawing.last.x,drawing.last.y,m.x,m.y);xi.stroke();drawing.last=p;drawing.mid=m;}});
+  const up=()=>{drawing=null;};ci.addEventListener('pointerup',up);ci.addEventListener('pointercancel',up);
+  const close=()=>{ro.disconnect();wrap.remove();document.body.classList.remove('drawing');document.removeEventListener('keydown',onKey,true);};
+  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo();}};
+  document.addEventListener('keydown',onKey,true);
+  const doUndo=()=>{const s=undo.pop();if(s)xi.putImageData(s,0,0);};
+  wrap.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.c){color=b.dataset.c;$$('.pen',wrap).forEach(x=>x.classList.toggle('on',x===b));}
+    else if(b.dataset.s){size=+b.dataset.s;$$('.sz',wrap).forEach(x=>x.classList.toggle('on',x===b));}
+    else if(b.dataset.a==='undo')doUndo();
+    else if(b.dataset.a==='clear'){undo.push(xi.getImageData(0,0,W,H));xi.clearRect(0,0,W,H);}
+    else if(b.dataset.a==='cancel')close();
+    else if(b.dataset.a==='done'){
+      const out=document.createElement('canvas');out.width=W;out.height=H;const xo=out.getContext('2d');xo.drawImage(cb,0,0);xo.drawImage(ci,0,0);
+      let url=blank?out.toDataURL('image/png'):out.toDataURL('image/jpeg',.88);
+      if(blank&&url.length>900e3)url=out.toDataURL('image/jpeg',.9);
+      close();onDone(url);}});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&NE)flushNote();});
+window.addEventListener('pagehide',()=>{if(NE)flushNote();});
 
 </script>
 </body>
