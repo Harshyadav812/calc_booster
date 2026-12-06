@@ -451,6 +451,13 @@ body.playing .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto
 .imgsel.below .imgbar{top:auto;bottom:-48px}
 @media (max-width:420px){.bottomnav button{font-size:.64rem}}
 @media (max-width:480px){.ntools{gap:2px}.ntools button,.ntools .tbtn{min-width:33px;padding:0 5px}.ntools .modebtn{padding:0 8px}.ntools .tbtn span,.ntools button span:not(.hlswatch){display:none}}
+.inklayer .selbox{fill:color-mix(in srgb,var(--accent) 6%,transparent);stroke:var(--accent)}
+.inklayer .selhandle{fill:var(--accent);stroke:var(--surface)}
+.inklayer .lasso{fill:color-mix(in srgb,var(--accent) 8%,transparent);stroke:var(--accent)}
+.inkbar{position:absolute;z-index:4;display:flex;gap:3px;padding:4px;background:var(--ink);border-radius:12px;box-shadow:var(--shadow);white-space:nowrap}
+.inkbar button{border:0;background:none;color:var(--surface);height:34px;min-width:36px;padding:0 9px;border-radius:8px;font:700 .85rem var(--f-ui);display:inline-flex;align-items:center;justify-content:center}
+.inkbar button:hover{background:color-mix(in srgb,var(--surface) 18%,transparent)}
+.inkbar .i{width:16px;height:16px}
 
 </style>
 </head>
@@ -1728,7 +1735,7 @@ const NI={
   trash:ic('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),undo:ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
   eraser:ic('<path d="m7 21-4-4 10-10 7 7-7 7z"/><path d="M22 21H7"/>'),list:ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'),
   upload:ic('<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>'),redo:ic('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>'),
-  type:ic('<path d="M4 7V5h16v2M9 19h6M12 5v14"/>'),marker:ic('<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>')};
+  type:ic('<path d="M4 7V5h16v2M9 19h6M12 5v14"/>'),lasso:ic('<path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><circle cx="5" cy="18" r="2"/>'),marker:ic('<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>')};
 let NQ='';
 async function renderNotes(){
   const v=$('#view-notes');const all=(await NDB.all()).sort((a,b)=>(b.updated||0)-(a.updated||0));
@@ -1809,7 +1816,7 @@ async function openNote(id){
   const v=$('#view-notes');const n=await NDB.get(id);
   if(!n){toast('That note no longer exists');go('notes');return;}
   if(curRoute!=='note-'+id)return;
-  NE={id,note:n,ink:cleanInk(n.ink),dirty:false,timer:0,sel:null,range:null,pen:false,tool:'pen',color:{pen:'ink',hl:'yellow'},size:1,undo:[],redo:[]};
+  NE={isel:[],id,note:n,ink:cleanInk(n.ink),dirty:false,timer:0,sel:null,range:null,pen:false,tool:'pen',color:{pen:'ink',hl:'yellow'},size:1,undo:[],redo:[]};
   v.innerHTML=`<div class="nedit" id="nEdit">
     <div class="nhead"><button class="iconbtn" id="nBack" aria-label="Back to notes">${I.back}</button>
       <input class="ntitle" id="nTitle" placeholder="Title" maxlength="200" value="${esc(n.title)}" aria-label="Note title">
@@ -1827,6 +1834,7 @@ async function openNote(id){
         <button class="tool on" data-tool="pen" aria-label="Pen">${NI.pen}</button>
         <button class="tool" data-tool="hl" aria-label="Highlighter">${NI.marker}</button>
         <button class="tool" data-tool="erase" aria-label="Eraser (removes whole strokes)">${NI.eraser}</button>
+        <button class="tool" data-tool="lasso" aria-label="Select handwriting to move or resize">${NI.lasso}</button>
         <button data-ink="undo" aria-label="Undo">${NI.undo}</button><button data-ink="redo" aria-label="Redo">${NI.redo}</button>
         <span class="brk"></span>
         <span class="swatches">${Object.keys(INK_COLORS).map(c=>`<button class="sw" data-color="${c}" style="--c:${INK_COLORS[c]}" aria-label="${c==='ink'?'Default':c} colour"></button>`).join('')}</span>
@@ -1835,6 +1843,7 @@ async function openNote(id){
     <div class="nwrap" id="nWrap">
       <div class="nbody" id="nBody" contenteditable="true" spellcheck="true" aria-label="Note" data-ph="Type here, paste a picture, or tap Pen to write and draw anywhere on the page."></div>
       <svg class="inklayer" id="nInk" aria-hidden="true"></svg>
+      <div class="inkbar" id="inkBar" hidden><button data-sx="0.8" aria-label="Make smaller">A−</button><button data-sx="1.25" aria-label="Make bigger">A+</button><button data-sx="dup" aria-label="Duplicate">Copy</button><button data-sx="del" aria-label="Delete selection">${NI.trash}</button><button data-sx="done" aria-label="Deselect">Done</button></div>
       <div class="imgsel" id="imgSel" hidden><span class="rsz" id="imgRsz" aria-hidden="true"></span>
         <div class="imgbar"><button data-w="35">S</button><button data-w="60">M</button><button data-w="100">Full</button><button data-act="del" aria-label="Remove picture">${NI.trash}</button></div></div>
     </div>
@@ -1855,9 +1864,14 @@ async function openNote(id){
   tools.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
   $$('[data-cmd]',tools).forEach(b=>b.addEventListener('click',()=>toolCmd(b.dataset.cmd)));
   $$('[data-mode]',tools).forEach(b=>b.addEventListener('click',()=>setPen(b.dataset.mode==='pen')));
-  $$('[data-tool]',tools).forEach(b=>b.addEventListener('click',()=>{NE.tool=b.dataset.tool;syncPenUI();}));
-  $$('[data-color]',tools).forEach(b=>b.addEventListener('click',()=>{if(NE.tool==='erase')NE.tool='pen';NE.color[NE.tool]=b.dataset.color;syncPenUI();}));
-  $$('[data-size]',tools).forEach(b=>b.addEventListener('click',()=>{NE.size=+b.dataset.size;if(NE.tool==='erase')NE.tool='pen';syncPenUI();}));
+  $$('[data-tool]',tools).forEach(b=>b.addEventListener('click',()=>{NE.tool=b.dataset.tool;if(NE.tool!=='lasso')clearInkSel();syncPenUI();}));
+  $$('[data-color]',tools).forEach(b=>b.addEventListener('click',()=>{
+    if(NE.tool==='lasso'&&NE.isel.length){recolorSel(b.dataset.color);return;}
+    if(NE.tool!=='pen'&&NE.tool!=='hl'){NE.tool='pen';clearInkSel();}NE.color[NE.tool]=b.dataset.color;syncPenUI();}));
+  $$('[data-size]',tools).forEach(b=>b.addEventListener('click',()=>{NE.size=+b.dataset.size;if(NE.tool!=='pen'&&NE.tool!=='hl'){NE.tool='pen';clearInkSel();}syncPenUI();}));
+  const ib=$('#inkBar');ib.addEventListener('pointerdown',e=>e.preventDefault());
+  $$('[data-sx]',ib).forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.sx;
+    if(a==='done')clearInkSel();else if(a==='del')deleteSel();else if(a==='dup')dupSel();else scaleSel(+a);}));
   $('[data-ink="undo"]',tools).addEventListener('click',()=>inkUndo(NE.undo,NE.redo));
   $('[data-ink="redo"]',tools).addEventListener('click',()=>inkUndo(NE.redo,NE.undo));
   $('#nFile').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value='';});
@@ -1905,7 +1919,7 @@ function toolCmd(c){
 
 /* --- pen mode --- */
 function setPen(on){
-  NE.pen=on;if(on){const a=document.activeElement;if(a&&a.blur)a.blur();selectFig(null);}
+  NE.pen=on;if(!on)clearInkSel();if(on){const a=document.activeElement;if(a&&a.blur)a.blur();selectFig(null);}
   fitInk();syncPenUI();
 }
 function syncPenUI(){
@@ -1915,7 +1929,7 @@ function syncPenUI(){
   $$('[data-color]',ed).forEach(b=>b.classList.toggle('on',b.dataset.color===col));
   $$('[data-size]',ed).forEach(b=>b.classList.toggle('on',+b.dataset.size===NE.size&&NE.tool!=='erase'));
   $('[data-ink="undo"]',ed).disabled=!NE.undo.length;$('[data-ink="redo"]',ed).disabled=!NE.redo.length;
-  const h=$('#penHint');if(h)h.textContent=`Pen mode: write anywhere, even on text and pictures. Scroll with two fingers${penSeen?' or one finger (stylus detected)':''}.`;
+  const h=$('#penHint');if(h)h.textContent=`Pen mode: write anywhere. Use the lasso to circle writing, then drag to move it or pull the corner to resize. Scroll with two fingers${penSeen?' or one finger (stylus detected)':''}.`;
 }
 /* page units: the note is 1000 wide; the layer's height follows the note */
 function sizeInk(){const svg=$('#nInk'),b=$('#nBody');if(!svg||!b)return;const w=b.offsetWidth||1,h=b.offsetHeight||1;svg.setAttribute('viewBox',`0 0 1000 ${(h/w*1000).toFixed(1)}`);}
@@ -1927,17 +1941,50 @@ function fitInk(extra){
 /* undo/redo: an op lists strokes that were added or deleted; undoing one applies the opposite and hands the opposite op to the other stack */
 function inkUndo(from,to){
   const op=from.pop();if(!op)return;
-  if(op.t==='add'){for(const {s} of op.list){const i=NE.ink.indexOf(s);if(i>=0)NE.ink.splice(i,1);}}
-  else{for(const {s,i} of op.list.slice().sort((a,b)=>a.i-b.i))NE.ink.splice(Math.min(i,NE.ink.length),0,s);}
-  $('#nInk').replaceChildren(...NE.ink.map(s=>s._el||strokeEl(s)));
-  to.push({t:op.t==='add'?'del':'add',list:op.list});
+  if(op.t==='xf'){for(const x of op.list){setShape(x.s,x.before);}to.push({t:'xf',list:op.list.map(x=>({s:x.s,before:x.after,after:x.before}))});}
+  else{
+    if(op.t==='add'){for(const {s} of op.list){const i=NE.ink.indexOf(s);if(i>=0)NE.ink.splice(i,1);}}
+    else{for(const {s,i} of op.list.slice().sort((a,b)=>a.i-b.i))NE.ink.splice(Math.min(i,NE.ink.length),0,s);}
+    $('#nInk').replaceChildren(...NE.ink.map(s=>s._el||strokeEl(s)));
+    to.push({t:op.t==='add'?'del':'add',list:op.list});}
+  NE.isel=NE.isel.filter(s=>NE.ink.includes(s));drawSel();
   syncPenUI();fitInk();markDirty();
 }
+/* --- lasso selection: move, resize, recolour, copy, delete --- */
+const shapeOf=s=>({p:s.p.slice(),w:s.w,c:s.c});
+function setShape(s,sh){s.p=sh.p.slice();s.w=sh.w;s.c=sh.c;s._el.setAttribute('d',pathD(s.p));s._el.setAttribute('stroke-width',s.w);s._el.style.stroke=INK_COLORS[s.c];}
+function selBox(){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const s of NE.isel){const h=s.w/2;for(let i=0;i<s.p.length;i+=2){x1=Math.min(x1,s.p[i]-h);x2=Math.max(x2,s.p[i]+h);y1=Math.min(y1,s.p[i+1]-h);y2=Math.max(y2,s.p[i+1]+h);}}
+  const pad=10;return {x1:x1-pad,y1:y1-pad,x2:x2+pad,y2:y2+pad};}
+const unitsPerPx=()=>{const svg=$('#nInk');return 1000/(svg.getBoundingClientRect().width||1);};
+function drawSel(){
+  const svg=$('#nInk'),bar=$('#inkBar');if(!svg)return;const old=svg.querySelector('#inkSelG');if(old)old.remove();
+  if(!NE||!NE.isel.length){if(bar)bar.hidden=true;return;}
+  const b=selBox(),u=unitsPerPx(),g=document.createElementNS(SVGNS,'g');g.id='inkSelG';
+  const r=document.createElementNS(SVGNS,'rect');Object.entries({x:b.x1,y:b.y1,width:b.x2-b.x1,height:b.y2-b.y1,rx:6*u,class:'selbox','stroke-width':1.6*u,'stroke-dasharray':`${6*u} ${4*u}`}).forEach(([k,v])=>r.setAttribute(k,v));
+  const h=document.createElementNS(SVGNS,'circle');Object.entries({cx:b.x2,cy:b.y2,r:13*u,class:'selhandle','stroke-width':3*u}).forEach(([k,v])=>h.setAttribute(k,v));
+  g.append(r,h);svg.appendChild(g);
+  const W=$('#nWrap').clientWidth,px=1/u;bar.hidden=false;
+  const top=b.y1*px-50,left=Math.max(0,Math.min(W-bar.offsetWidth,b.x1*px));
+  bar.style.left=left+'px';bar.style.top=(top<0?b.y2*px+22:top)+'px';
+}
+function clearInkSel(){if(!NE)return;NE.isel=[];drawSel();}
+function commitXf(before){const list=NE.isel.map(s=>({s,before:before.get(s),after:shapeOf(s)}));if(!list.length)return;NE.undo.push({t:'xf',list});NE.redo=[];markDirty();syncPenUI();fitInk();drawSel();}
+function scaleSel(k){if(!NE.isel.length)return;const b=selBox(),cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2,before=new Map(NE.isel.map(s=>[s,shapeOf(s)]));
+  for(const s of NE.isel){const o=before.get(s);setShape(s,{c:o.c,w:Math.max(1,Math.round(o.w*k*10)/10),p:o.p.map((v,i)=>Math.round(((i%2?cy:cx)+(v-(i%2?cy:cx))*k)*10)/10)});}
+  commitXf(before);}
+function recolorSel(c){const before=new Map(NE.isel.map(s=>[s,shapeOf(s)]));for(const s of NE.isel)setShape(s,{...before.get(s),c});commitXf(before);}
+function deleteSel(){const list=[];for(const s of NE.isel){const i=NE.ink.indexOf(s);if(i>=0)list.push({s,i});}
+  for(const {s} of list.slice().sort((a,b)=>b.i-a.i)){NE.ink.splice(NE.ink.indexOf(s),1);s._el.remove();}
+  NE.isel=[];if(list.length){NE.undo.push({t:'del',list});NE.redo=[];markDirty();}syncPenUI();fitInk();drawSel();}
+function dupSel(){const svg=$('#nInk'),off=24,list=[];const copies=NE.isel.map(s=>({c:s.c,w:s.w,h:s.h,p:s.p.map(v=>v+off)}));
+  for(const c of copies){NE.ink.push(c);svg.insertBefore(strokeEl(c),svg.querySelector('#inkSelG'));list.push({s:c,i:NE.ink.length-1});}
+  NE.undo.push({t:'add',list});NE.redo=[];NE.isel=copies;markDirty();syncPenUI();fitInk();drawSel();}
+function inPoly(x,y,poly){let c=false;for(let i=0,j=poly.length-2;i<poly.length;j=i,i+=2){const xi=poly[i],yi=poly[i+1],xj=poly[j],yj=poly[j+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
 function setupInk(){
-  const svg=$('#nInk'),ptrs=new Map();let cur=null,scroll=null,erased=null;
+  const svg=$('#nInk'),ptrs=new Map();let cur=null,scroll=null,erased=null,lasso=null,xf=null;
   const pt=e=>{const r=svg.getBoundingClientRect(),k=1000/r.width;return [Math.round((e.clientX-r.left)*k*10)/10,Math.round((e.clientY-r.top)*k*10)/10];};
   const mid=()=>{const t=[...ptrs.values()].filter(p=>p.t==='touch');return t.length?t.reduce((a,p)=>a+p.y,0)/t.length:0;};
-  const dropCur=()=>{if(cur){cur._el.remove();cur=null;}};
+  const dropCur=()=>{if(cur){cur._el.remove();cur=null;}if(lasso){lasso.el.remove();lasso=null;}if(xf){for(const [s,o] of xf.orig)setShape(s,o);xf=null;drawSel();}};
   const eraseAt=e=>{const [x,y]=pt(e);for(let i=NE.ink.length-1;i>=0;i--){const s=NE.ink[i];if(hitStroke(s,x,y,14)){NE.ink.splice(i,1);s._el.remove();erased.push({s,i});}}};
   svg.addEventListener('pointerdown',e=>{
     if(!NE||!NE.pen)return;e.preventDefault();
@@ -1947,13 +1994,24 @@ function setupInk(){
     if(e.pointerType==='touch'&&(touches>=2||penSeen)){dropCur();scroll={y:mid()};return;}
     if(ptrs.size>1||scroll)return;
     if(NE.tool==='erase'){erased=[];eraseAt(e);return;}
+    if(NE.tool==='lasso'){const P=pt(e),u=unitsPerPx();
+      if(NE.isel.length){const b=selBox();
+        if(Math.hypot(P[0]-b.x2,P[1]-b.y2)<=24*u){xf={mode:'scale',start:P,b,orig:new Map(NE.isel.map(s=>[s,shapeOf(s)]))};return;}
+        if(P[0]>=b.x1&&P[0]<=b.x2&&P[1]>=b.y1&&P[1]<=b.y2){xf={mode:'move',start:P,orig:new Map(NE.isel.map(s=>[s,shapeOf(s)]))};return;}}
+      clearInkSel();const el=document.createElementNS(SVGNS,'path');el.setAttribute('class','lasso');el.setAttribute('stroke-width',1.6*u);el.setAttribute('stroke-dasharray',`${5*u} ${4*u}`);svg.appendChild(el);lasso={p:P.slice(),el};return;}
     const hl=NE.tool==='hl';cur={c:NE.color[NE.tool],w:PEN_SIZES[NE.size]*(hl?3:1),h:hl?1:0,p:pt(e)};
-    svg.appendChild(strokeEl(cur));
+    svg.insertBefore(strokeEl(cur),svg.querySelector('#inkSelG'));
   });
   svg.addEventListener('pointermove',e=>{
     const p=ptrs.get(e.pointerId);if(!p)return;p.y=e.clientY;
     if(scroll){const m=mid();window.scrollBy(0,scroll.y-m);scroll.y=m;return;}
     if(erased){eraseAt(e);return;}
+    if(lasso){const [x,y]=pt(e),n=lasso.p.length;if(Math.hypot(x-lasso.p[n-2],y-lasso.p[n-1])>=3)lasso.p.push(x,y);lasso.el.setAttribute('d',pathD(lasso.p)+'Z');return;}
+    if(xf){const [x,y]=pt(e),dx=x-xf.start[0],dy=y-xf.start[1];
+      if(xf.mode==='move'){for(const [s,o] of xf.orig)setShape(s,{...o,p:o.p.map((v,i)=>Math.round((v+(i%2?dy:dx))*10)/10)});}
+      else{const b=xf.b,d0=Math.hypot(b.x2-b.x1,b.y2-b.y1),k=Math.max(.15,Math.min(8,Math.hypot(b.x2-b.x1+dx,b.y2-b.y1+dy)/d0)),ax=b.x1,ay=b.y1;
+        for(const [s,o] of xf.orig)setShape(s,{...o,w:Math.max(1,Math.round(o.w*k*10)/10),p:o.p.map((v,i)=>Math.round(((i%2?ay:ax)+(v-(i%2?ay:ax))*k)*10)/10)});}
+      xf.moved=true;drawSel();return;}
     if(!cur)return;
     const co=e.getCoalescedEvents?e.getCoalescedEvents():null;for(const ev of (co&&co.length?co:[e])){const [x,y]=pt(ev),n=cur.p.length;if(Math.hypot(x-cur.p[n-2],y-cur.p[n-1])<1.5)continue;cur.p.push(x,y);}
     cur._el.setAttribute('d',pathD(cur.p));
@@ -1963,6 +2021,11 @@ function setupInk(){
     ptrs.delete(e.pointerId);
     if(cur){NE.ink.push(cur);NE.undo.push({t:'add',list:[{s:cur,i:NE.ink.length-1}]});NE.redo=[];cur=null;markDirty();syncPenUI();fitInk();}
     if(erased){if(erased.length){NE.undo.push({t:'del',list:erased});NE.redo=[];markDirty();syncPenUI();fitInk();}erased=null;}
+    if(lasso){const poly=lasso.p;lasso.el.remove();lasso=null;
+      if(poly.length>=6){NE.isel=NE.ink.filter(s=>{let inside=0;const n=s.p.length/2;for(let i=0;i<s.p.length;i+=2)if(inPoly(s.p[i],s.p[i+1],poly))inside++;return inside/n>=.5;});
+        if(!NE.isel.length)toast('Circle the handwriting you want to select');}
+      drawSel();}
+    if(xf){const x=xf;xf=null;if(x.moved)commitXf(x.orig);else drawSel();}
     if(![...ptrs.values()].some(p=>p.t==='touch'))scroll=null;else if(scroll)scroll.y=mid();
   };
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
