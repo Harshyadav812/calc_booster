@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CGL Calculation Booster</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Game-style mental maths trainer for SSC CGL: tables, squares, roots, shortcuts and tricks.">
+<!--PWA-->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151e31" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calc Booster">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<!--/PWA-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
+<style>
+/* Layout: mobile-first. Phones get a compact top bar, a thumb-reach bottom tab bar and full-screen game boards with the keypad docked at the bottom; from 900px the tabs move into the top bar and content widens into grids. Graph-paper ground throughout. */
+:root{
+  --bg:#e8edf5; --grid:rgba(28,58,120,.06); --surface:#ffffff; --sunk:#f1f4f9; --ink:#122036; --muted:#58657f; --line:#d5dce8;
+  --accent:#e2621b; --accent-ink:#ffffff; --accent-soft:#fde6d5;
+  --ok:#0c8766; --ok-soft:#d7f1e7; --bad:#cc3333; --bad-soft:#fae1e1; --gold:#a87c00; --gold-soft:#fbefc8; --blue:#2a55c4; --blue-soft:#e2e9fb;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-ui:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --r:16px; --shadow:0 1px 2px rgba(18,32,54,.05),0 6px 18px rgba(18,32,54,.06);
+  --nav-h:64px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0d1320; --grid:rgba(130,160,230,.05); --surface:#151e31; --sunk:#1b263c; --ink:#e6ecf7; --muted:#97a5c1; --line:#29354f;
+  --accent:#ff8b42; --accent-ink:#1d0e04; --accent-soft:#3b2416;
+  --ok:#3cc79e; --ok-soft:#133a30; --bad:#ff7070; --bad-soft:#3f1d20; --gold:#f1c94f; --gold-soft:#3a3016; --blue:#86a6ff; --blue-soft:#1e2b4d;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.22); color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0d1320; --grid:rgba(130,160,230,.05); --surface:#151e31; --sunk:#1b263c; --ink:#e6ecf7; --muted:#97a5c1; --line:#29354f;
+  --accent:#ff8b42; --accent-ink:#1d0e04; --accent-soft:#3b2416;
+  --ok:#3cc79e; --ok-soft:#133a30; --bad:#ff7070; --bad-soft:#3f1d20; --gold:#f1c94f; --gold-soft:#3a3016; --blue:#86a6ff; --blue-soft:#1e2b4d;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.22); color-scheme:dark; }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-ui);-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  -webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+.num,.mono{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+svg.i{width:20px;height:20px;flex:none}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:54px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--f-display);font-weight:800;font-size:1.05rem;white-space:nowrap;flex:1;min-width:0}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-num);font-weight:800;font-size:.85rem;flex:none}
+.tabs{display:none}
+.lvlchip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:3px 10px 3px 4px}
+.lvlchip b{font-family:var(--f-num);background:var(--ink);color:var(--surface);border-radius:999px;padding:1px 8px;font-size:.78rem}
+.lvlchip .bar{width:54px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.lvlchip .bar i{display:block;height:100%;background:var(--gold);width:0}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:11px;width:38px;height:38px;display:grid;place-items:center;color:var(--muted);flex:none}
+
+/* ---------- bottom nav (phones) ---------- */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:4px max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px))}
+.bottomnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;font-size:.7rem;font-weight:700;color:var(--muted);border-radius:12px}
+.bottomnav button.on{color:var(--accent)}
+.bottomnav button.on svg{background:var(--accent-soft);border-radius:10px;padding:2px 10px;width:44px;height:26px}
+main{padding-block:16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom,0px))}
+body.playing .top,body.playing .bottomnav,body.playing main{display:none}
+
+@media (min-width:900px){
+  .bottomnav{display:none}
+  .tabs{display:flex;gap:4px}
+  .tabs button{border:0;background:none;padding:8px 13px;border-radius:10px;font-weight:600;color:var(--muted)}
+  .tabs button.on{background:var(--accent-soft);color:var(--ink)}
+  .brand{flex:none}
+  .top .wrap{gap:18px;height:60px}
+  .top .spacer{flex:1}
+  .lvlchip .bar{width:90px}
+  main{padding-block:26px 60px}
+}
+
+/* ---------- buttons, segments ---------- */
+.btn{border:1px solid var(--line);background:var(--surface);padding:10px 15px;border-radius:12px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;min-height:44px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 12px;font-size:.85rem;min-height:36px}
+.btn.block{width:100%}
+.btn.big{min-height:52px;font-size:1.05rem}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--sunk);border-radius:10px;padding:8px 12px;font-size:.88rem;font-weight:600;color:var(--muted);min-height:40px}
+.seg button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+.chips::-webkit-scrollbar{display:none}
+.chips .btn,.chips button{flex:none}
+
+/* ---------- home ---------- */
+.hero{padding:16px;display:grid;gap:14px}
+.hero-top{display:flex;align-items:center;gap:14px}
+.lvlring{width:58px;height:58px;border-radius:50%;flex:none;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--sunk) 0);display:grid;place-items:center}
+.lvlring span{width:46px;height:46px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font:800 1.05rem var(--f-num)}
+.hero h1{font-size:1.45rem}
+.hero .sub{font-size:.82rem;color:var(--muted)}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{display:flex;align-items:center;gap:10px;background:var(--sunk);border-radius:12px;padding:10px 12px;min-width:0}
+.mini .v{font:800 1.25rem/1 var(--f-num)}
+.mini .l{font-size:.74rem;color:var(--muted);line-height:1.25}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;flex:none;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring span{width:30px;height:30px;border-radius:50%;background:var(--sunk)}
+.flame{color:var(--accent);flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft)}
+.install{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-top:12px;background:var(--blue-soft);border-color:transparent}
+.install p{margin:0;font-size:.85rem;flex:1;min-width:0}
+.install b{display:block;font-size:.92rem}
+.group{margin-top:22px}
+.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.group-head h2{font-size:1.1rem}
+.group-head span{font-size:.78rem;color:var(--muted);text-align:right}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drill{text-align:left;padding:12px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);min-width:0;position:relative}
+.drill:active{transform:scale(.98)}
+.glyph{flex:none;width:42px;height:42px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--f-num);font-weight:800;font-size:.92rem;color:var(--accent);letter-spacing:-.03em}
+.drill .t{font-weight:700;font-size:.92rem;line-height:1.25}
+.drill .d{display:none;font-size:.8rem;color:var(--muted);line-height:1.35}
+.drill .meta{display:flex;gap:6px;align-items:center;font-size:.72rem;color:var(--muted);flex-wrap:wrap}
+.drill .due{position:absolute;top:10px;right:10px;background:var(--bad);color:#fff;border-radius:999px;font:800 .7rem var(--f-num);padding:2px 7px}
+.stars{color:var(--gold);letter-spacing:1px;font-size:.8rem}
+.stars .off{color:var(--line)}
+@media (min-width:640px){
+  .hero{grid-template-columns:1.3fr 1fr;align-items:center;padding:20px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .drill{flex-direction:row;align-items:flex-start;gap:12px;padding:14px}
+  .drill .d{display:block}
+  .glyph{width:48px;height:48px;font-size:1rem}
+  .group-head h2{font-size:1.25rem}
+}
+
+/* ---------- sheets (setup, settings) ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(8,14,28,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:relative;width:100%;max-height:92dvh;display:flex;flex-direction:column;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:sheetup .22s ease-out}
+@keyframes sheetup{from{transform:translateY(40px)}}
+.sheet-head{padding:10px 18px 6px;display:flex;gap:12px;align-items:center}
+.sheet::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:9px;background:var(--line);margin:8px auto 0}
+.sheet-head h2{font-size:1.3rem;flex:1;min-width:0}
+.sheet-head .sub{display:block;font-size:.82rem;color:var(--muted);margin:2px 0 0;font-family:var(--f-ui);font-weight:400}
+.sheet-body{overflow:auto;padding:8px 18px 14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheet-foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;gap:10px}
+.sheet-foot .btn.pri{flex:1}
+.sheet-sec{padding:12px 0;border-top:1px solid var(--line)}
+.sheet-sec:first-child{border-top:0}
+.sheet-sec>.eyebrow{display:block;margin-bottom:10px}
+@media (min-width:640px){.sheet-bg{align-items:center;padding:20px}.sheet{width:min(600px,100%);border-radius:22px;max-height:calc(100dvh - 40px)}.sheet::before{display:none}.sheet-head{padding-top:18px}}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld>span{font-size:.74rem;font-weight:700;color:var(--muted)}
+.stepper{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--sunk);overflow:hidden;height:44px}
+.stepper button{border:0;background:none;width:40px;font:700 1.2rem var(--f-num);color:var(--muted);flex:none}
+.stepper input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:700 1.05rem var(--f-num);text-align:center;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets .btn{font-size:.8rem;min-height:34px;padding:5px 11px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.row+.row{border-top:1px dashed var(--line)}
+.row .lbl b{display:block;font-size:.92rem}
+.row .lbl small{color:var(--muted);font-size:.78rem;line-height:1.3;display:block}
+.switch{width:50px;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--ok)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.modehelp{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+textarea.backup{width:100%;min-height:80px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);color:var(--ink);font:11px var(--f-num);padding:10px}
+
+/* ---------- game screen ---------- */
+.playwrap{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;justify-content:center;
+  padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px))}
+.playcol{width:100%;max-width:560px;display:flex;flex-direction:column;min-height:0;padding-block:10px 12px;position:relative}
+.hud{display:flex;align-items:center;gap:8px}
+.hud .title{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
+.hud .iconbtn{width:40px;height:40px}
+.pill{font-family:var(--f-num);font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.84rem;white-space:nowrap}
+.pill.lives{color:var(--bad);letter-spacing:1px}
+.substats{display:flex;gap:8px;align-items:center;margin-top:8px;min-height:30px}
+.substats .combo{background:var(--gold-soft);color:var(--gold);border-color:transparent}
+.tbar{height:7px;border-radius:9px;background:var(--surface);border:1px solid var(--line);margin-top:8px;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--ok)}
+.tbar.low i{background:var(--bad)}
+.board{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 4px;position:relative;overflow:hidden}
+.qlabel{font-size:.8rem;color:var(--muted);min-height:1.2em;font-weight:600}
+.question{font-family:var(--f-num);font-weight:800;font-size:clamp(2rem,11vw,3.8rem);line-height:1.1;margin:6px 0 14px;letter-spacing:-.02em;overflow-wrap:anywhere;max-width:100%}
+.question .sm{font-size:.45em;letter-spacing:0;font-weight:700;color:var(--muted);display:block;margin-bottom:.15em}
+.question .smi{font-size:.5em;letter-spacing:0}
+.question sup{font-size:.55em}
+.blank{color:var(--accent)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 .08em}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .1em .06em}
+.fr>span:last-child{padding:.06em .1em 0}
+.answer{display:inline-flex;align-items:center;justify-content:center;min-width:min(240px,80%);min-height:62px;padding:6px 18px;border:2px solid var(--line);border-radius:16px;background:var(--surface);font-family:var(--f-num);font-weight:800;font-size:2rem}
+.answer .caret{display:inline-block;width:3px;height:1.05em;background:var(--accent);margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.answer.ok{border-color:var(--ok);background:var(--ok-soft)}
+.answer.bad{border-color:var(--bad);background:var(--bad-soft);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{min-height:1.5em;margin-top:8px;font-weight:650;font-size:.95rem}
+.feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+.xpfloat{position:absolute;right:12px;top:8px;font-family:var(--f-num);font-weight:800;color:var(--gold);animation:floatup .8s ease-out forwards;pointer-events:none}
+@keyframes floatup{from{transform:translateY(8px);opacity:0}25%{opacity:1}to{transform:translateY(-22px);opacity:0}}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keypad button{height:clamp(48px,7.6dvh,62px);border-radius:14px;border:1px solid var(--line);background:var(--surface);font:700 1.4rem var(--f-num);box-shadow:var(--shadow);user-select:none;-webkit-user-select:none}
+.keypad button.down{transform:scale(.95);background:var(--sunk)}
+.keypad .wide2{grid-column:span 2}
+.keypad .enter{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font:700 1rem var(--f-ui)}
+.keypad .fn{color:var(--muted);font-size:1.1rem}
+.keypad .fn:disabled{opacity:.35}
+.mcq{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcq button{min-height:clamp(58px,9dvh,74px);border-radius:14px;border:2px solid var(--line);background:var(--surface);font:800 1.3rem var(--f-num);display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.mcq button .k{font:600 .7rem var(--f-ui);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;flex:none}
+.mcq button.ok{border-color:var(--ok);background:var(--ok-soft)}
+.mcq button.bad{border-color:var(--bad);background:var(--bad-soft)}
+@media (hover:none){.mcq button .k{display:none}}
+.overlay{position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.overlay h2{font-size:1.8rem}
+.overlay .btns{display:flex;gap:10px}
+.countdown{font:800 5rem var(--f-num);color:var(--accent)}
+
+/* explanation sheet inside the game */
+.exsheet{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:82%;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.2);animation:sheetup .2s ease-out}
+.exhead{display:flex;gap:10px;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.exhead .q{flex:1;min-width:0;font-family:var(--f-num);font-weight:800;font-size:1.05rem;overflow-wrap:anywhere}
+.exhead .q small{display:block;font:600 .75rem var(--f-ui);color:var(--bad)}
+.exbody{overflow:auto;padding:8px 16px 16px;overscroll-behavior:contain}
+.method{border-bottom:1px solid var(--line)}
+.method:last-child{border-bottom:0}
+.method>summary{list-style:none;cursor:pointer;padding:12px 0;display:flex;gap:8px;align-items:center;font-weight:700;font-size:.92rem}
+.method>summary::-webkit-details-marker{display:none}
+.method>summary .tag{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:800;flex:none}
+.method>summary .nm{flex:1;min-width:0}
+.method>summary::after{content:"+";font:700 1.2rem var(--f-num);color:var(--muted)}
+.method[open]>summary::after{content:"−"}
+.method ol{margin:0 0 12px;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.method li{font-family:var(--f-num);font-size:.88rem;line-height:1.5;overflow-wrap:anywhere}
+.method li b{color:var(--ok);font-weight:800}
+.cols{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.col{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:9px;padding:4px 8px;background:var(--sunk);min-width:42px}
+.col .cv{font-weight:800;font-size:1rem}
+.col .cl{font-size:.64rem;color:var(--muted);white-space:nowrap}
+.carry{display:flex;flex-direction:column;gap:2px;margin-top:4px;padding-left:10px;border-left:2px solid var(--line);font-size:.84rem}
+.kbdhint{font-size:.76rem;color:var(--muted);text-align:center;margin-top:8px}
+@media (hover:none){.kbdhint{display:none}}
+
+/* ---------- results ---------- */
+.res-head{margin-bottom:14px}
+.res-head h1{font-size:1.6rem;margin-top:4px}
+.res-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.res-actions .pri{grid-column:1/-1}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{padding:12px 14px}
+.tile .v{font-family:var(--f-num);font-weight:800;font-size:1.5rem;line-height:1.1}
+.tile .l{font-size:.76rem;color:var(--muted);font-weight:600}
+.tile.hl{background:var(--gold-soft);border-color:transparent}
+.newbest{display:inline-block;background:var(--gold);color:var(--surface);border-radius:6px;padding:1px 6px;font-size:.62rem;font-weight:800;margin-left:6px;vertical-align:middle}
+.listsec{margin-top:20px}
+.listsec h2{font-size:1.1rem;margin-bottom:8px}
+.qitem{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-top:8px;overflow:hidden}
+.qitem>summary{list-style:none;padding:11px 14px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.qitem>summary::-webkit-details-marker{display:none}
+.qitem .qq{font-family:var(--f-num);font-weight:800;overflow-wrap:anywhere}
+.qitem .qa{font-family:var(--f-num);font-weight:700;color:var(--ok);text-align:right}
+.qitem .qy{font-size:.78rem;color:var(--bad);grid-column:1/-1}
+.qitem .inner{padding:0 14px 6px;border-top:1px solid var(--line)}
+.badgerow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}.res-actions{display:flex;justify-content:flex-end}.res-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}}
+
+/* ---------- tricks ---------- */
+.pagehead{margin-bottom:14px}
+.pagehead h1{font-size:1.6rem}
+.pagehead p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.chlist{display:grid;gap:10px}
+.chcard{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);width:100%}
+.chcard .n{font:800 .8rem var(--f-num);color:var(--accent);background:var(--accent-soft);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;flex:none}
+.chcard .tt{flex:1;min-width:0}
+.chcard .tt b{display:block;font-size:.95rem}
+.chcard .tt small{display:block;color:var(--muted);font-size:.78rem;line-height:1.3}
+.chcard .read{font-size:.7rem;color:var(--ok);font-weight:700}
+@media (min-width:640px){.chlist{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+.chapter{max-width:720px;margin:0 auto}
+.back{border:0;background:none;color:var(--muted);font-weight:650;padding:6px 0;display:inline-flex;align-items:center;gap:4px}
+.chapter h1{font-size:1.65rem;margin:6px 0 8px}
+.chapter .intro{color:var(--ink);margin:0 0 14px}
+.mcard{margin-top:10px;overflow:hidden}
+.mcard>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.mcard>summary::-webkit-details-marker{display:none}
+.mcard>summary .n{font:800 .78rem var(--f-num);color:var(--muted);width:22px;flex:none}
+.mcard>summary b{flex:1;min-width:0;font-size:1rem;font-family:var(--f-display)}
+.mcard>summary::after{content:"+";font:700 1.3rem var(--f-num);color:var(--muted)}
+.mcard[open]>summary::after{content:"−"}
+.mcard .mb{padding:0 16px 16px}
+.rule{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 10px 10px 0;font-weight:650;font-size:.92rem;margin:0 0 10px}
+.note{font-size:.88rem;color:var(--muted);margin:10px 0 0}
+.mb p{margin:0 0 10px;font-size:.92rem}
+.mb ul{margin:0 0 10px;padding-left:1.2em;font-size:.92rem}
+.worked{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.worked .wq{font:800 1rem var(--f-num)}
+.worked ol{margin:6px 0 0;padding-left:1.3em;font:500 .86rem/1.55 var(--f-num)}
+.worked ol li:last-child{color:var(--ok);font-weight:800}
+.tablewrap{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
+table.t{border-collapse:collapse;font-family:var(--f-num);font-size:.84rem}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 9px;text-align:center;white-space:nowrap}
+table.t th{background:var(--sunk);font-family:var(--f-ui);font-size:.74rem}
+@media (max-width:420px){table.t th,table.t td{padding:4px 6px}table.t{font-size:.8rem}}
+.chfoot{display:grid;gap:10px;margin-top:18px}
+.chfoot .pn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chfoot .pn .btn{white-space:normal;text-align:center;font-size:.85rem}
+
+/* ---------- charts ---------- */
+.ctrl{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:12px 0}
+.ctrl{gap:10px 14px}
+.ctrl .fld{width:auto}
+.ctrl .seg{flex-wrap:nowrap}
+.ctrl .seg button{padding:7px 11px;min-height:38px}
+.ctrl .stepper{width:132px}
+.picker{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 12px}
+.picker button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font:700 1.4rem var(--f-num);box-shadow:var(--shadow)}
+.picker .cur{font:800 2.6rem var(--f-num);min-width:110px;text-align:center}
+.picker .cur small{display:block;font:600 .7rem var(--f-ui);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.tlist{display:grid;grid-template-columns:1fr;gap:0;padding:4px 16px}
+.tlist .r{display:flex;justify-content:space-between;font:600 1.05rem var(--f-num);padding:9px 0;border-bottom:1px dashed var(--line)}
+.tlist .r:last-child{border-bottom:0}
+@media (min-width:520px){.tlist{grid-template-columns:1fr 1fr;column-gap:28px}}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.vcell{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:9px 12px;font-family:var(--f-num)}
+.vcell .k{color:var(--muted);font-size:.85rem}
+.vcell .v{font-weight:800}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tcard{padding:10px 12px}
+.tcard h4{margin:0 0 6px;font-size:1.05rem}
+.tcard .rr{display:flex;justify-content:space-between;font-family:var(--f-num);font-size:.84rem;padding:1px 0;border-bottom:1px dotted var(--line)}
+.hideans .ansv{filter:blur(6px);cursor:pointer}
+.hideans .ansv.peek{filter:none}
+
+/* ---------- progress ---------- */
+.section{padding:16px;margin-top:14px}
+.section h2{font-size:1.1rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.section h2 small{font:600 .8rem var(--f-ui);color:var(--muted)}
+.dlist{display:grid;gap:8px}
+@media (min-width:640px){.dlist{grid-template-columns:1fr 1fr}}
+.ditem{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.ditem .glyph{width:38px;height:38px;font-size:.8rem}
+.ditem .tt{flex:1;min-width:0}
+.ditem .tt b{display:block;font-size:.9rem}
+.ditem .tt small{color:var(--muted);font-size:.76rem}
+.ditem .rt{text-align:right;font-family:var(--f-num);font-size:.8rem}
+.ditem .rt b{display:block;font-size:1rem}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:640px){.badges{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.bdg{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.bdg .m{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--sunk);color:var(--muted);font:800 .8rem var(--f-num);border:2px dashed var(--line)}
+.bdg.got .m{background:var(--gold);color:var(--surface);border:2px solid var(--gold)}
+.bdg b{display:block;font-size:.82rem;line-height:1.25}
+.bdg small{color:var(--muted);font-size:.72rem;line-height:1.25;display:block}
+.bdg:not(.got){opacity:.7}
+.weak{display:flex;flex-wrap:wrap;gap:6px}
+.weak span{font-family:var(--f-num);font-weight:700;background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:4px 9px;font-size:.82rem}
+.chartbox{overflow-x:auto}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:12px;font-weight:700;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:toastin .3s ease-out;max-width:calc(100% - 32px);text-align:center;font-size:.9rem}
+body.playing .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto}
+@keyframes toastin{from{transform:translate(-50%,20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.easynote{margin:10px 0 0;font-size:.8rem;line-height:1.35}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div class="logo">×÷</div><span>Calc Booster</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <button data-view="home">Play</button><button data-view="learn">Tricks</button><button data-view="charts">Charts</button><button data-view="stats">Progress</button>
+    </nav>
+    <span class="spacer"></span>
+    <div class="lvlchip" title="Level and XP"><b id="lvlNum">L1</b><span class="bar"><i id="lvlBar"></i></span></div>
+    <button class="iconbtn" id="gearBtn" aria-label="Settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="view" id="view-home"></section>
+  <section class="view" id="view-learn" hidden></section>
+  <section class="view" id="view-charts" hidden></section>
+  <section class="view" id="view-stats" hidden></section>
+  <section class="view" id="view-result" hidden></section>
+</main>
+<nav class="bottomnav" aria-label="Sections">
+  <button data-view="home"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>Play</button>
+  <button data-view="learn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Tricks</button>
+  <button data-view="charts"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Charts</button>
+  <button data-view="stats"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+</nav>
+<div class="playwrap" id="play" hidden></div>
+<div id="sheet" hidden></div>
+<script>
+"use strict";
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const dr=n=>{n=Math.abs(Math.round(n));return n===0?0:1+(n-1)%9;};
+const digs=n=>String(n).split('').map(Number);
+const pad=(n,w)=>String(n).padStart(w,'0');
+const A=Math.abs;
+const sg=d=>d<0?'−':'+';
+const sn=d=>d<0?'−'+A(d):String(d);           // signed number with real minus
+const par_=d=>d<0?`(−${A(d)})`:String(d);
+const nf=x=>Number.isInteger(x)?String(x):String(parseFloat(x.toFixed(4)));
+const B_=x=>`<b>${x}</b>`;
+const M=(t,s,chk=true)=>({t,s:s.filter(Boolean),chk});
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const pow10=k=>Math.pow(10,k);
+const ndig=n=>String(Math.abs(Math.trunc(n))).length;
+
+/* right-to-left carrying of column sums (vertical & crosswise, duplex, ×11, ratio method) */
+function carryCols(cols){
+  const lines=[];let carry=0;const out=[];
+  for(let i=cols.length-1;i>=0;i--){
+    const v=cols[i]+carry;const lhs=carry?`${cols[i]} + ${carry}`:`${cols[i]}`;
+    if(i===0){out.unshift(String(v));lines.push(carry?`${lhs} = ${v} → write ${v}`:`write ${v}`);}
+    else{const d=v%10,c=Math.floor(v/10);out.unshift(String(d));lines.push(`${carry?lhs+' = '+v:v} → write ${d}${c?`, carry ${c}`:''}`);carry=c;}
+  }
+  return {value:Number(out.join('')),lines};
+}
+const colsBox=(cols,labels)=>`<div class="cols">${cols.map((c,i)=>`<div class="col"><span class="cv">${c}</span>${labels?`<span class="cl">${labels[i]}</span>`:''}</div>`).join('')}</div>`;
+
+function crissCross(x,y){
+  const X=digs(x),Y=digs(y),m=X.length,k=Y.length,cols=[],labels=[];
+  for(let c=0;c<m+k-1;c++){let s=0;const parts=[];for(let i=0;i<m;i++){const j=c-i;if(j>=0&&j<k){s+=X[i]*Y[j];parts.push(`${X[i]}×${Y[j]}`);}}cols.push(s);labels.push(parts.join('+'));}
+  const cc=carryCols(cols);
+  return M('Vertical & crosswise (criss-cross)',[
+    `Each column of the answer is a sum of digit products (left → right):`+colsBox(cols,labels),
+    `Carry right → left:<span class="carry">${cc.lines.map(l=>`<span>${l}</span>`).join('')}</span>`,
+    `${x} × ${y} = ${B_(cc.value)}`]);
+}
+function squareCols(n){
+  const X=digs(n),m=X.length,cols=[],labels=[];
+  for(let c=0;c<2*m-1;c++){let s=0;const parts=[];for(let i=0;i<m;i++){const j=c-i;if(j<i||j>=m)continue;if(i===j){s+=X[i]*X[i];parts.push(`${X[i]}²`);}else{s+=2*X[i]*X[j];parts.push(`2×${X[i]}×${X[j]}`);}}cols.push(s);labels.push(parts.join('+'));}
+  const cc=carryCols(cols);
+  return M(m===2?'Column method (a+b)²':'Duplex column method',[
+    m===2?`For digits a b: a² | 2ab | b²`:`Each column = its "duplex": a pair of digits gives 2×a×b, a middle digit gives its square`,
+    colsBox(cols,labels),
+    `Carry right → left:<span class="carry">${cc.lines.map(l=>`<span>${l}</span>`).join('')}</span>`,
+    `${n}² = ${B_(cc.value)}`]);
+}
+
+/* ---------- explainers ---------- */
+function smallRule(x,y){ // x,y <= 10
+  const p=x*y,has=v=>x===v||y===v,o=v=>x===v?y:x;
+  if(has(1))return `Anything × 1 is itself → ${B_(p)}`;
+  if(has(10))return `× 10: add a zero → ${B_(p)}`;
+  if(has(9)){const a=o(9);return `${a} × 9 = ${a} × 10 − ${a} = ${a*10} − ${a} = ${B_(p)}`;}
+  if(has(5)){const a=o(5);return `${a} × 5 = half of ${a} × 10 = ${a*10} ÷ 2 = ${B_(p)}`;}
+  if(has(2)){const a=o(2);return `Double ${a} → ${B_(p)}`;}
+  if(has(4)){const a=o(4);return `× 4 = double twice: ${a} → ${a*2} → ${B_(p)}`;}
+  if(has(8)){const a=o(8);return `× 8 = double three times: ${a} → ${a*2} → ${a*4} → ${B_(p)}`;}
+  if(has(3)){const a=o(3);return `${a} × 3 = ${a} × 2 + ${a} = ${a*2} + ${a} = ${B_(p)}`;}
+  if(has(6)){const a=o(6);return `${a} × 6 = ${a} × 5 + ${a} = ${a*5} + ${a} = ${B_(p)}`;}
+  const a=o(7);return `${a} × 7 = ${a} × 5 + ${a} × 2 = ${a*5} + ${a*2} = ${B_(p)}`;
+}
+function tableExplain(a,b){
+  const p=a*b,big=Math.max(a,b),s=Math.min(a,b),ms=[];
+  if(big<=10){ms.push(M('Core fact',[smallRule(a,b),'Facts up to 10 × 10 must be instant. If one is slow, drill it in Practice mode.']));return ms;}
+  const T=big-big%10,U=big%10;
+  if(s===1){ms.push(M('× 1',[`${big} × 1 = ${B_(p)}`]));return ms;}
+  if(a>=11&&a<=19&&b>=11&&b<=19){const u2=b%10;ms.push(M('Teen × teen',[`Add one number to the other's unit digit: ${a} + ${u2} = ${a+u2}`,`Make it tens: ${a+u2} × 10 = ${(a+u2)*10}`,`Multiply the unit digits: ${a%10} × ${u2} = ${(a%10)*u2}`,`${(a+u2)*10} + ${(a%10)*u2} = ${B_(p)}`]));}
+  if(U===0){ms.push(M('Ends in zero',[`${big/10} × ${s} = ${big/10*s}`,`Put the zero back → ${B_(p)}`]));return ms;}
+  if(s===5)ms.push(M('× 5 = half of × 10',[`${big} × 10 = ${big*10}`,`Half of it: ${big*10} ÷ 2 = ${B_(p)}`]));
+  if(s===9)ms.push(M('× 9 = × 10 − itself',[`${big} × 10 = ${big*10}`,`${big*10} − ${big} = ${B_(p)}`]));
+  if(s===4||s===8)ms.push(M('Doubling chain',[s===4?`${big} → ${big*2} → ${B_(p)}`:`${big} → ${big*2} → ${big*4} → ${B_(p)}`]));
+  if(big===25&&s<=40)ms.push(M('25 = 100 ÷ 4',[`${s} × 100 = ${s*100}`,`÷ 4 = ${B_(p)}`]));
+  ms.push(M('Split into tens + units',[`${big} = ${T} + ${U}`,`${T} × ${s} = ${T*s}`,`${U} × ${s} = ${U*s}`,`${T*s} + ${U*s} = ${B_(p)}`]));
+  if(U>=6)ms.push(M('Round up, then take back',[`${big} = ${T+10} − ${10-U}`,`${T+10} × ${s} = ${(T+10)*s}`,`${10-U} × ${s} = ${(10-U)*s}`,`${(T+10)*s} − ${(10-U)*s} = ${B_(p)}`]));
+  return ms.slice(0,3);
+}
+function tableMissingExplain(a,b,c){
+  const ua=a%10,uc=c%10,cands=[];for(let d=0;d<=9;d++)if((ua*d)%10===uc)cands.push(d);
+  return [M('Unit digit + estimate',[
+    `${c} ends in ${uc}; ${a} ends in ${ua}. Digits d with ${ua} × d ending in ${uc}: ${cands.join(', ')}`,
+    `Estimate: ${a} × 10 = ${a*10}${c>a*10?` (less than ${c})`:c<a*10?` (more than ${c})`:''}`,
+    `Test the candidate: ${a} × ${b} = ${c} ✓`,
+    `Missing number = ${B_(b)}`])];
+}
+function workingBaseSquare(n){
+  const B=Math.round(n/100)*100,d=n-B,k=B/100,left=k*(n+d),r=d*d,p=n*n,c=Math.floor(r/100);
+  return M(B===100?'Base 100 method':`Working base ${B} (= ${k} × 100)`,[
+    `${n} = ${B} ${sg(d)} ${A(d)} (deviation ${sn(d)})`,
+    `Add the deviation to the number: ${n} ${sg(d)} ${A(d)} = ${n+d}`,
+    k>1?`Multiply by ${k}: ${n+d} × ${k} = ${left}`:null,
+    `Right part = deviation²: ${A(d)}² = ${r}`+(r<100?`, written as two digits: ${pad(r,2)}`:` → keep ${pad(r%100,2)}, carry ${c}`),
+    r<100?`Join: ${left} | ${pad(r,2)} = ${B_(p)}`:`Join: ${left} + ${c} = ${left+c} | ${pad(r%100,2)} = ${B_(p)}`]);
+}
+function squareExplain(n){
+  const p=n*n,ms=[];
+  if(n<=10){return [M('Core fact',[`${n} × ${n} = ${B_(p)}`,'Squares up to 30 should come without thinking. Revise them in the Charts tab.'])];}
+  if(n%10===5){const k=(n-5)/10;ms.push(M('Number ends in 5',[`Drop the 5 → ${k}`,`Multiply by the next number: ${k} × ${k+1} = ${k*(k+1)}`,`Write 25 after it → ${B_(p)}`]));}
+  if(n>40&&n<60&&n!==50){const d=n-50;ms.push(M('Near 50',[`${n} = 50 ${sg(d)} ${A(d)}`,`Left part: 25 ${sg(d)} ${A(d)} = ${25+d}`,`Right part: ${A(d)}² = ${pad(d*d,2)} (always two digits)`,`Join → ${B_(p)}`]));}
+  const B=Math.round(n/100)*100;
+  if(B>0&&(n>=100||A(n-B)<=12)&&n%100!==0)ms.push(workingBaseSquare(n));
+  if(n<100&&n%10!==0&&n%10!==5){const T=Math.round(n/10)*10,d=n-T,o=2*n-T;ms.push(M('Round to the nearest ten',[`Shift ${A(d)} from one ${n} to the other: ${n}² = ${T} × ${o} + ${A(d)}²`,`${T} × ${o} = ${T*o}`,`${T*o} + ${d*d} = ${B_(p)}`]));}
+  if(ndig(n)<=4)ms.push(squareCols(n));
+  return ms.slice(0,3);
+}
+function cubeExplain(n){
+  const p=n*n*n;
+  if(n<=10)return [M('Core fact',[`${n} × ${n} × ${n} = ${B_(p)}`,'Cubes up to 20 are worth memorising (Charts tab).'])];
+  if(n<100){const a=Math.floor(n/10),b=n%10,r1=[a**3,a*a*b,a*b*b,b**3],cols=[a**3,3*a*a*b,3*a*b*b,b**3],cc=carryCols(cols);
+    return [M('Ratio method for 2-digit cubes',[
+      `Digits a = ${a}, b = ${b}. Row 1: a³ | a²b | ab² | b³ (each term is the previous × ${b}/${a}):`+colsBox(r1),
+      `Row 2: add double of the two middle terms → a³ | 3a²b | 3ab² | b³:`+colsBox(cols,['a³','3a²b','3ab²','b³']),
+      `Carry right → left:<span class="carry">${cc.lines.map(l=>`<span>${l}</span>`).join('')}</span>`,
+      `${n}³ = ${B_(cc.value)}`]),
+      M('Square, then multiply',[`${n}² = ${n*n}`,`${n*n} × ${n} = ${B_(p)}`])];}
+  return [M('Square, then multiply',[`${n}² = ${n*n}`,`${n*n} × ${n} = ${B_(p)}`])];
+}
+const SQ_UNIT={0:[0],1:[1,9],4:[2,8],5:[5],6:[4,6],9:[3,7]};
+const CB_UNIT={0:0,1:1,2:8,3:7,4:4,5:5,6:6,7:3,8:2,9:9};
+function groupDigits(N,size){const s=String(N),out=[];for(let i=s.length;i>0;i-=size)out.unshift(s.slice(Math.max(0,i-size),i));return out;}
+function factorize(n){const f=[];let p=2;while(p*p<=n){while(n%p===0){f.push(p);n/=p;}p++;}if(n>1)f.push(n);return f;}
+function powStr(m){return Object.keys(m).map(Number).sort((a,b)=>a-b).map(p=>m[p]>1?`${p}<sup>${m[p]}</sup>`:`${p}`).join(' × ');}
+function sqrtExplain(r){
+  const N=r*r,ms=[];
+  if(r<=10)return [M('Core fact',[`${r} × ${r} = ${N}, so √${N} = ${B_(r)}`])];
+  const u=N%10,c=SQ_UNIT[u],g=Math.floor(N/100),k=Math.floor(r/10),pr=groupDigits(N,2);
+  const st=[`Pair digits from the right: ${pr.join(' | ')} → ${pr.length} pairs, so the root has ${pr.length} digits`,
+    `Unit digit ${u} → root ends in ${c.join(' or ')}`+(c.length>1?` (${c[0]}² = ${c[0]**2} and ${c[1]}² = ${c[1]**2} both end in ${u})`:''),
+    `Drop the last pair → ${g}. Largest square ≤ ${g}: ${k}² = ${k*k} (${k+1}² = ${(k+1)**2} is too big) → root begins ${k}`];
+  if(c.length>1){const kk=k*(k+1),big=g>=kk;st.push(`${k}${c[0]} or ${k}${c[1]}? Compare ${g} with ${k} × ${k+1} = ${kk}: ${g} ${big?'≥':'<'} ${kk} → take the ${big?'larger':'smaller'}`);}
+  st.push(`√${N} = ${B_(r)}`);
+  ms.push(M('Unit digit + bracketing',st));
+  const f=factorize(N);
+  if(Math.max(...f)<=37&&f.length<=14){const m={},h={};f.forEach(p=>m[p]=(m[p]||0)+1);Object.keys(m).forEach(p=>h[p]=m[p]/2);ms.push(M('Prime factorisation',[`${N} = ${powStr(m)}`,`Halve every power: ${powStr(h)} = ${B_(r)}`]));}
+  const d1=dr(r),d2=dr(d1*d1);
+  ms.push(M('Check with digit sums',[`Digit sum of ${r} reduces to ${d1}; ${d1}² = ${d1*d1} → ${d2}`,`Digit sum of ${N} reduces to ${dr(N)} ✓ match. A perfect square always reduces to 1, 4, 7 or 9.`],false));
+  return ms;
+}
+function sqrtApproxExplain(N){
+  const a=Math.round(Math.sqrt(N)),d=N-a*a,est=a+d/(2*a),tr=Math.sqrt(N);
+  return [M('Nearest square + correction',[
+    `Nearest perfect square: ${a}² = ${a*a}`,
+    `Difference: ${N} − ${a*a} = ${sn(d)}`,
+    `√N ≈ a + (N − a²) ÷ 2a = ${a} ${sg(d)} ${A(d)}/${2*a} = ${a} ${sg(d)} ${(A(d)/(2*a)).toFixed(3)} ≈ ${est.toFixed(3)}`,
+    `True value ${tr.toFixed(4)} → ${B_(tr.toFixed(2))}. The formula always lands a hair above the true root.`],false)];
+}
+function cbrtExplain(r){
+  const N=r**3;
+  if(r<=10)return [M('Core fact',[`${r}³ = ${N}, so ∛${N} = ${B_(r)}`])];
+  const u=N%10,ru=CB_UNIT[u],g=Math.floor(N/1000),k=Math.floor(r/10),gr=groupDigits(N,3);
+  return [M('Last digit + leading group',[
+    `Group digits in threes from the right: ${gr.join(' | ')}`,
+    `Unit digit ${u} → root ends in ${ru} (${ru}³ = ${ru**3} ends in ${u})`+(([2,3,7,8].includes(u))?' — remember 2↔8 and 3↔7 swap':''),
+    `Drop the last three digits → ${g}. Largest cube ≤ ${g}: ${k}³ = ${k**3} (${k+1}³ = ${(k+1)**3} is too big) → ${k}`,
+    `∛${N} = ${B_(r)}`]),
+    M('Check with digit sums',[`Digit sum of ${N} reduces to ${dr(N)}; digit sum of ${r} → ${dr(r)}, cubed → ${dr(dr(r)**3)} ✓. Perfect cubes reduce to 1, 8 or 9.`],false)];
+}
+function nearBaseMethod(x,y,B){
+  const dx=x-B,dy=y-B,S=x+dy,L=S*B,Rr=dx*dy,p=x*y;
+  const st=[`Base ${B}: ${x} = ${B} ${sg(dx)} ${A(dx)}, ${y} = ${B} ${sg(dy)} ${A(dy)}`,
+    `Cross-add: ${x} ${sg(dy)} ${A(dy)} = ${S} (same as ${y} ${sg(dx)} ${A(dx)})`,
+    `Left part: ${S} × ${B} = ${L}`+(B===50?` (× 100 ÷ 2)`:''),
+    `Right part: deviations multiplied: ${par_(dx)} × ${par_(dy)} = ${sn(Rr)}`,
+    `${L} ${sg(Rr)} ${A(Rr)} = ${B_(p)}`];
+  const z=Math.round(Math.log10(B));
+  if(B===pow10(z)&&z>=2){const P=pow10(z);let q;
+    if(Rr>=0&&Rr<P)q=`Quick write: ${S} | ${pad(Rr,z)} → ${p}`;
+    else if(Rr>=P){const c=Math.floor(Rr/P);q=`Quick write: ${S} | ${Rr} → carry ${c}: ${S+c} | ${pad(Rr%P,z)} → ${p}`;}
+    else{const t=Math.ceil(A(Rr)/P);q=`Quick write: ${S} | −${A(Rr)} → borrow ${t}: ${S-t} | ${pad(t*P-A(Rr),z)} → ${p}`;}
+    st.push(q);}
+  return M(`Base method (near ${B})`,st);
+}
+function multExplain(x,y){
+  const p=x*y,ms=[],lo=Math.min(x,y),hi=Math.max(x,y);
+  if(lo===11)ms.push(x11Explain(hi)[0]);
+  if([9,99,999].includes(lo)&&ndig(hi)<=ndig(lo))ms.push(x9Explain(hi,ndig(lo))[0]);
+  if([5,25,125,50].includes(lo)){const f={5:[10,2],25:[100,4],125:[1000,8],50:[100,2]}[lo];ms.push(M(`× ${lo} = × ${f[0]} ÷ ${f[1]}`,[`${hi} × ${f[0]} = ${hi*f[0]}`,`÷ ${f[1]} = ${B_(p)}`]));}
+  if(x>9&&x<100&&y>9&&y<100){
+    const t1=Math.floor(x/10),u1=x%10,t2=Math.floor(y/10),u2=y%10;
+    if(t1===t2&&u1+u2===10)ms.push(M('Same tens, units add to 10',[`${t1} × ${t1+1} = ${t1*(t1+1)}`,`${u1} × ${u2} = ${pad(u1*u2,2)} (two digits)`,`Join → ${B_(p)}`]));
+    if(u1===u2&&t1+t2===10)ms.push(M('Same units, tens add to 10',[`${t1} × ${t2} + ${u1} = ${t1*t2+u1}`,`${u1}² = ${pad(u1*u1,2)}`,`Join → ${B_(p)}`]));
+  }
+  if((x+y)%2===0&&x!==y){const m=(x+y)/2,d=A(x-m);if(m%5===0&&d<=15&&m<=200)ms.push(M('Around the middle: m² − d²',[`Middle of ${x} and ${y} is ${m}; each is ${d} away`,`${m}² − ${d}² = ${m*m} − ${d*d} = ${B_(p)}`]));}
+  for(const B of [100,1000,50,200,300,400,500,600,700,800,900]){if(A(x-B)<=(B>=1000?25:B===50?9:15)&&A(y-B)<=(B>=1000?25:B===50?9:15)&&x!==B&&y!==B){ms.push(nearBaseMethod(x,y,B));break;}}
+  {const f=[x,y].find(v=>v%10===5&&![5,25,125].includes(v)),o=f===x?y:x;if(f&&f>10&&o%2===0&&o>2)ms.push(M('Double one, halve the other',[`${f} × 2 = ${f*2}, ${o} ÷ 2 = ${o/2}`,`${f*2} × ${o/2} = ${B_(p)}`]));}
+  if(lo<10&&hi>=10){const T=hi-hi%10,U=hi%10;if(U)ms.push(M('Split',[`${hi} = ${T} + ${U}`,`${T} × ${lo} + ${U} × ${lo} = ${T*lo} + ${U*lo} = ${B_(p)}`]));}
+  if(ndig(x)+ndig(y)<=9&&lo>=10)ms.push(crissCross(x,y));
+  if(!ms.length)ms.push(crissCross(x,y));
+  return ms.slice(0,3);
+}
+function x11Explain(n){
+  const X=digs(n),cols=[X[0]],lab=[String(X[0])];
+  for(let i=1;i<X.length;i++){cols.push(X[i-1]+X[i]);lab.push(`${X[i-1]}+${X[i]}`);}
+  cols.push(X[X.length-1]);lab.push(String(X[X.length-1]));
+  const cc=carryCols(cols);
+  return [M('× 11: neighbour sums',[`Write the first digit, then the sum of each neighbouring pair, then the last digit:`+colsBox(cols,lab),`Carry right → left:<span class="carry">${cc.lines.map(l=>`<span>${l}</span>`).join('')}</span>`,`${n} × 11 = ${B_(cc.value)}`])];
+}
+function x9Explain(n,k){
+  const nines=pow10(k)-1,p=n*nines,ms=[];
+  if(ndig(n)<=k&&n>=1){const comp=pow10(k)-n;ms.push(M(`× ${nines}: (n − 1) | complement`,[`Left part: ${n} − 1 = ${n-1}`,`Right part: ${pow10(k)} − ${n} = ${comp}, written with ${k} digit${k>1?'s':''}: ${pad(comp,k)}`,`Join → ${B_(p)}`]));}
+  ms.push(M(`× ${nines} = × ${pow10(k)} − n`,[`${n} × ${pow10(k)} = ${n*pow10(k)}`,`${n*pow10(k)} − ${n} = ${B_(p)}`]));
+  return ms;
+}
+function complement100(x,base){ // integer x, base 100 or 1000
+  const w=String(base).length-1,s=pad(x,w);let z=0;while(s[s.length-1-z]==='0')z++;
+  const core=s.slice(0,s.length-z),out=core.split('').map((c,i)=>i===core.length-1?10-Number(c):9-Number(c));
+  return {txt:`${core.split('').map((c,i)=>i===core.length-1?`10−${c}=${10-Number(c)}`:`9−${c}=${9-Number(c)}`).join(', ')}${z?`, then the ${z} trailing zero${z>1?'s':''}`:''}`,val:Number(out.join('')+'0'.repeat(z))};
+}
+function countUp(x,base){
+  const hops=[];let cur=x,total=0;
+  if(!Number.isInteger(cur)){const nx=Math.ceil(cur);hops.push(`${nf(cur)} → ${nx} (+${nf(nx-cur)})`);total+=nx-cur;cur=nx;}
+  if(cur%10&&cur<base){const nx=Math.min(base,Math.ceil(cur/10)*10);hops.push(`${cur} → ${nx} (+${nx-cur})`);total+=nx-cur;cur=nx;}
+  if(cur%100&&cur<base&&Math.ceil(cur/100)*100<=base&&Math.ceil(cur/100)*100<base){const nx=Math.ceil(cur/100)*100;hops.push(`${cur} → ${nx} (+${nx-cur})`);total+=nx-cur;cur=nx;}
+  if(cur<base){hops.push(`${cur} → ${base} (+${base-cur})`);total+=base-cur;}
+  return {hops,total};
+}
+function compExplain(base,x){
+  const ans=base-x,ms=[],isInt=Number.isInteger(x);
+  if(isInt){
+    if(base===100||base===1000){const c=complement100(x,base);ms.push(M('All from 9, last from 10',[`Digits of ${pad(x,String(base).length-1)}: ${c.txt}`,`${base} − ${x} = ${B_(c.val)}`]));}
+    else{const map={50:[100,50],90:[100,10],180:[200,20],360:[400,40]}[base];const [big,back]=map;
+      if(x<big){let inner;if(big===100){inner=complement100(x,100).val;}else{inner=big-x;}
+        ms.push(M(`${base} − x = (${big} − x) − ${back}`,[`${big} − ${x} = ${inner}`+(big===100?' (all from 9, last from 10)':''),`${inner} − ${back} = ${B_(ans)}`]));}}
+  }else{const up=Math.ceil(x);ms.push(M('Whole part first, then the decimal',[`Round ${nf(x)} up to ${up}: ${base} − ${up} = ${base-up}`,`Give back the extra ${nf(up-x)}: ${base-up} + ${nf(up-x)} = ${B_(nf(ans))}`]));}
+  const cu=countUp(x,base);ms.push(M('Count up (shopkeeper method)',[cu.hops.join(', '),`Add the hops: ${B_(nf(ans))}`]));
+  if(base===90)ms.push(M('Why it matters',['Complementary angles add to 90°. Also: 90 − x shows up in right-triangle angle questions.'],false));
+  if(base===180)ms.push(M('Why it matters',['Supplementary angles and the third angle of a triangle both use 180 − x.'],false));
+  return ms;
+}
+function addExplain(nums){
+  const sum=nums.reduce((a,b)=>a+b,0),ms=[],maxd=Math.max(...nums.map(ndig)),parts=[];
+  const lines=[];
+  for(let p=maxd-1;p>=0;p--){const vals=nums.map(v=>Math.floor(v/pow10(p))%10*pow10(p)).filter(v=>v>0);if(!vals.length)continue;const s=vals.reduce((a,b)=>a+b,0);parts.push(s);lines.push(`${['Units','Tens','Hundreds','Thousands','Ten-thousands','Lakhs'][p]||'10^'+p}: ${vals.join(' + ')} = ${s}`);}
+  lines.push(`Total: ${parts.join(' + ')} = ${B_(sum)}`);
+  ms.push(M('Left to right by place value',lines));
+  if(nums.length===2){const [a,b]=nums;const r=roundUp(b);if(r.up!==b)ms.push(M('Round and adjust',[`${b} = ${r.up} − ${r.diff}`,`${a} + ${r.up} = ${a+r.up}`,`${a+r.up} − ${r.diff} = ${B_(sum)}`]));}
+  else{const pairs=[];for(let i=0;i<nums.length;i++)for(let j=i+1;j<nums.length;j++)if((nums[i]+nums[j])%10===0)pairs.push([nums[i],nums[j]]);
+    if(pairs.length){const [p1,p2]=pairs[0];const rest=nums.slice();rest.splice(rest.indexOf(p1),1);rest.splice(rest.indexOf(p2),1);ms.push(M('Pair up round numbers',[`${p1} + ${p2} = ${p1+p2} (units make 10)`,`${p1+p2} + ${rest.join(' + ')} = ${B_(sum)}`]));}}
+  return ms;
+}
+function roundUp(b){for(let k=ndig(b)-1;k>=1;k--){const up=Math.ceil(b/pow10(k))*pow10(k),diff=up-b;if(diff<=pow10(k)/5||k===1)return {up,diff};}return {up:b,diff:0};}
+function subExplain(a,b){
+  const d=a-b,ms=[],r=roundUp(b);
+  if(r.diff){ms.push(M('Round the number you subtract',[`${b} = ${r.up} − ${r.diff}`,`${a} − ${r.up} = ${a-r.up}`,`You took away ${r.diff} too many, so add it back: ${a-r.up} + ${r.diff} = ${B_(d)}`]));
+    ms.push(M('Same change to both',[`Add ${r.diff} to both numbers (the gap stays the same)`,`${a+r.diff} − ${r.up} = ${B_(d)}`]));}
+  const cu=countUp(b,a);ms.push(M('Count up from the smaller',[cu.hops.join(', '),`Total climb = ${B_(d)}`]));
+  return ms;
+}
+function pctMixed(num,den){ // returns {html,txt,val}
+  const val=100*num/den,whole=Math.floor(100*num/den),rem=100*num-whole*den;
+  if(rem===0)return {html:`${whole}`,txt:`${whole}`,val};
+  if((10000*num)%den===0)return {html:nf(val),txt:nf(val),val};
+  const g=gcd(rem,den),rn=rem/g,rd=den/g;
+  return {html:(whole?`${whole}`:'')+frac(rn,rd),txt:(whole?`${whole} `:'')+`${rn}/${rd}`,val};
+}
+const isTerm=(num,den)=>(10000*num)%den===0;
+function fracExplain(num,den,dir){
+  const pm=pctMixed(num,den),u=pctMixed(1,den),v=100*num/den;
+  const ans=isTerm(num,den)?nf(v):v.toFixed(2);
+  const st=[`Anchor fact: ${frac(1,den)} = ${u.html}%`+(isTerm(1,den)?'':` ≈ ${(100/den).toFixed(2)}%`)];
+  if(num>1)st.push(`× ${num}: ${num} × ${u.html}% = ${pm.html}%`+(isTerm(num,den)?'':` ≈ ${v.toFixed(2)}%`));
+  if(dir==='p2f'){st.push(`So ${pm.html}% is ${num} lot${num>1?'s':''} of ${frac(1,den)} → ${B_(`${num}/${den}`)}`);}
+  else st.push(`${frac(num,den)} = ${B_(ans)}%`);
+  const ms=[M('Build from the unit fraction',st)];
+  if(dir!=='p2f'&&num>1&&num<den){const c=den-num;if(c<num)ms.push(M('Use the complement',[`${frac(num,den)} = 1 − ${frac(c,den)} = 100% − ${pctMixed(c,den).html}%`,`= ${pm.html}%${isTerm(num,den)?'':' ≈ '+v.toFixed(2)+'%'}`],false));}
+  return ms;
+}
+const PCTS=[[5,1,20],[10,1,10],[12.5,1,8],[15,3,20],[20,1,5],[25,1,4],[30,3,10],[37.5,3,8],[40,2,5],[45,9,20],[60,3,5],[62.5,5,8],[75,3,4],[80,4,5],[87.5,7,8],[120,6,5],[125,5,4],[150,3,2],[175,7,4]];
+const PCTS_HARD=[[1,3],[2,3],[1,6],[5,6],[1,7],[2,7],[3,7],[1,9],[2,9],[1,11],[1,12],[5,12],[1,15],[1,16],[3,16],[1,24],[4,3],[7,6]];
+function pctOfExplain(num,den,N){
+  const pm=pctMixed(num,den),m=N/den;
+  return [M('Percent → fraction',[`${pm.html}% = ${frac(num,den)}`,`${N} ÷ ${den} = ${m}`,`${m} × ${num} = ${B_(m*num)}`]),
+    ...(Number.isInteger(pm.val)&&pm.val%5===0&&pm.val<=100&&pm.val>5?[M('Build from 10% and 5%',[`10% of ${N} = ${nf(N/10)}, 5% = ${nf(N/20)}`,`${pm.val}% = ${pm.val%10===0?`${pm.val/10} × 10%`:`${(pm.val-5)/10} × 10% + 5%`} = ${B_(nf(N*pm.val/100))}`])]:[])];
+}
+function divExplain(a,b){
+  const q=a/b,ms=[];
+  if([5,25,125,50].includes(b)){const f={5:[2,10],25:[4,100],125:[8,1000],50:[2,100]}[b];ms.push(M(`÷ ${b} = × ${f[0]} ÷ ${f[1]}`,[`${a} × ${f[0]} = ${a*f[0]}`,`÷ ${f[1]} = ${B_(q)}`]));}
+  const st=[];let rem=a;const chunks=[];
+  for(let p=ndig(q)-1;p>=0;p--){const dgt=Math.floor(rem/(b*pow10(p)));if(dgt>0){const c=dgt*pow10(p);st.push(`${b} × ${c} = ${b*c}; ${rem} − ${b*c} = ${rem-b*c}`);rem-=b*c;chunks.push(c);}}
+  st.push(`Add the chunks: ${chunks.join(' + ')} = ${B_(q)}`);
+  ms.push(M('Chunking (take out easy multiples)',st));
+  return ms;
+}
+const CYC={0:[0],1:[1],2:[2,4,8,6],3:[3,9,7,1],4:[4,6],5:[5],6:[6],7:[7,9,3,1],8:[8,4,2,6],9:[9,1]};
+function unitExplain(a,n){
+  const u=a%10,c=CYC[u],L=c.length,pos=(n-1)%L,ans=c[pos];
+  if(L===1)return [M('Constant unit digit',[`Only the unit digit matters: ${a} ends in ${u}`,`Powers of a number ending in ${u} always end in ${u} → ${B_(ans)}`])];
+  return [M('Cyclicity',[`Only the unit digit matters: ${a} ends in ${u}`,`Unit digits of ${u}¹, ${u}², … repeat in a cycle of ${L}: ${c.join(', ')}`,`${n} ÷ ${L} leaves remainder ${n%L}${n%L===0?` → use the last in the cycle (position ${L})`:` → position ${n%L}`}`,`Unit digit = ${B_(ans)}`])];
+}
+function dsumExplain(x,y,shown){
+  const a=dr(x),b=dr(y),pr=dr(a*b),c=dr(shown),ok=shown===x*y;
+  return [M('Casting out nines',[`Digit sum of ${x} → ${a}; of ${y} → ${b}`,`${a} × ${b} = ${a*b} → ${pr}`,`Digit sum of ${shown} → ${c}`,pr===c?`They match → consistent, so ${B_('Correct')} (and it is: ${x} × ${y} = ${x*y})`:`${pr} ≠ ${c} → the product must be ${B_('Wrong')}. Real answer: ${x*y}`],false)];
+}
+
+/* ---------- how trivial a fact is (0 = real work, 1 = no thought needed); used to show easy facts less as the player levels up ---------- */
+const tabEase=n=>n===1||n===10||n===100?1:n===11||n%10===0?.9:n===2||n===5?.6:n===3||n===4?.25:0;
+const rootEase=n=>n<=5||n%10===0?1:n<=10?.6:0;
+const sqEase=n=>n<=10||n%10===0?1:n<=20||(n<100&&n%10===5)?.45:0;
+const multEase=n=>[1,10,100,1000].includes(n)?1:n===11?.6:n===2||n===5?.4:0;
+/* ---------- drills ---------- */
+const DRILLS=[];const DR={};
+function D(o){DRILLS.push(o);DR[o.id]=o;}
+const rng=(s,a,b)=>{let lo=Math.min(s[a],s[b]),hi=Math.max(s[a],s[b]);return [lo,hi];};
+
+D({id:'tables',name:'Tables',glyph:'n×',group:'core',tag:'2 to 30 by default, any range you want',par:2.5,learn:'tables',
+  fields:[{k:'from',label:'Tables from',type:'num',min:1,max:9999,def:2},{k:'to',label:'Tables to',type:'num',min:1,max:9999,def:30},
+    {k:'upto',label:'Multiply up to',type:'num',min:2,max:50,def:10},{k:'order',label:'Order',type:'seg',opts:[['random','Random'],['seq','Table by table']],def:'random'},
+    {k:'ask',label:'Ask as',type:'seg',opts:[['fwd','a × b'],['missing','a × ? = c'],['mix','Both']],def:'fwd'}],
+  presets:[['2–20',{from:2,to:20}],['2–30',{from:2,to:30}],['11–30',{from:11,to:30}],['21–40',{from:21,to:40}],['×1–20',{upto:20}]],
+  gen(s,st){const [lo,hi]=rng(s,'from','to');let a,b;
+    if(s.order==='seq'){const span=(hi-lo+1)*s.upto;st.i=(st.i||0);const idx=st.i++%span;a=lo+Math.floor(idx/s.upto);b=idx%s.upto+1;}
+    else{a=R(lo,hi);b=R(2,Math.max(2,s.upto));}
+    const m=s.ask==='missing'||(s.ask==='mix'&&Math.random()<.5);return {a,b,m};},
+  fits(p,s){const [lo,hi]=rng(s,'from','to');return p.a>=lo&&p.a<=hi&&p.b<=s.upto;},
+  ease:p=>Math.max(tabEase(p.a),tabEase(p.b)),
+  build({a,b,m}){const c=a*b;return m?{text:`${a} × <span class="blank">?</span> = ${c}`,ans:b,key:`t:${a}x${b}`,explain:()=>tableMissingExplain(a,b,c)}:{text:`${a} × ${b}`,ans:c,key:`t:${a}x${b}`,explain:()=>tableExplain(a,b)};}});
+
+D({id:'squares',name:'Squares',glyph:'x²',group:'core',tag:'1–40 plus random 2- and 3-digit numbers',par:3.5,learn:'squares',
+  fields:[{k:'kind',label:'Numbers',type:'seg',opts:[['range','A range'],['r2','Random 2-digit'],['r3','Random 3-digit']],def:'range'},
+    {k:'from',label:'From',type:'num',min:1,max:9999,def:1,show:s=>s.kind==='range'},{k:'to',label:'To',type:'num',min:1,max:9999,def:40,show:s=>s.kind==='range'},
+    {k:'order',label:'Order',type:'seg',opts:[['random','Random'],['seq','In sequence']],def:'random',show:s=>s.kind==='range'}],
+  presets:[['1–30',{kind:'range',from:1,to:30}],['1–40',{kind:'range',from:1,to:40}],['31–60',{kind:'range',from:31,to:60}],['1–100',{kind:'range',from:1,to:100}],['2-digit',{kind:'r2'}],['3-digit',{kind:'r3'}]],
+  gen(s,st){let n;if(s.kind==='r2')n=R(11,99);else if(s.kind==='r3')n=R(101,999);else{const [lo,hi]=rng(s,'from','to');if(s.order==='seq'){st.i=st.i||0;n=lo+(st.i++%(hi-lo+1));}else n=R(lo,hi);}return {n};},
+  fits(p,s){if(s.kind==='r2')return p.n>=10&&p.n<100;if(s.kind==='r3')return p.n>=100&&p.n<1000;const [lo,hi]=rng(s,'from','to');return p.n>=lo&&p.n<=hi;},
+  ease:p=>sqEase(p.n),
+  build({n}){return {text:`${n}<sup>2</sup>`,ans:n*n,key:`sq:${n}`,explain:()=>squareExplain(n)};}});
+
+D({id:'cubes',name:'Cubes',glyph:'x³',group:'core',tag:'1–30 by default; ratio method for 2-digit',par:4,learn:'cubes',
+  fields:[{k:'from',label:'From',type:'num',min:1,max:999,def:1},{k:'to',label:'To',type:'num',min:1,max:999,def:30},{k:'order',label:'Order',type:'seg',opts:[['random','Random'],['seq','In sequence']],def:'random'}],
+  presets:[['1–15',{from:1,to:15}],['1–20',{from:1,to:20}],['1–30',{from:1,to:30}],['11–99',{from:11,to:99}]],
+  gen(s,st){const [lo,hi]=rng(s,'from','to');let n;if(s.order==='seq'){st.i=st.i||0;n=lo+(st.i++%(hi-lo+1));}else n=R(lo,hi);return {n};},
+  fits(p,s){const [lo,hi]=rng(s,'from','to');return p.n>=lo&&p.n<=hi;},
+  ease:p=>rootEase(p.n),
+  build({n}){return {text:`${n}<sup>3</sup>`,ans:n**3,key:`cb:${n}`,explain:()=>cubeExplain(n)};}});
+
+function rootChoices(r,isCube){
+  const u=r%10,k=Math.floor(r/10),set=new Set([r]);
+  if(!isCube){const c=SQ_UNIT[(r*r)%10];c.forEach(x=>set.add(k*10+x));}
+  [r+10,r-10,k*10+(isCube?(10-u)%10:(u+5)%10),r+1,r-1,r+2].forEach(v=>{if(v>0)set.add(v);});
+  const arr=[...set].filter(v=>v!==r);return shuffle([r,...shuffle(arr).slice(0,3)]).map(String);
+}
+D({id:'sqrt',name:'Square roots',glyph:'√',group:'core',tag:'Perfect squares up to 6+ digits, or approximate',par:5,learn:'roots',
+  fields:[{k:'kind',label:'Type',type:'seg',opts:[['perfect','Perfect squares'],['approx','Non-perfect (2 decimals)']],def:'perfect'},
+    {k:'from',label:'Root from',type:'num',min:1,max:3162,def:11,show:s=>s.kind==='perfect'},{k:'to',label:'Root to',type:'num',min:1,max:3162,def:99,show:s=>s.kind==='perfect'},
+    {k:'nfrom',label:'Number from',type:'num',min:10,max:99999,def:10,show:s=>s.kind==='approx'},{k:'nto',label:'Number to',type:'num',min:10,max:99999,def:999,show:s=>s.kind==='approx'}],
+  presets:[['Roots 1–30',{kind:'perfect',from:1,to:30}],['Roots 11–99 (4-digit)',{kind:'perfect',from:11,to:99}],['Roots 100–999 (5–6 digit)',{kind:'perfect',from:100,to:999}],['Approx √10–√999',{kind:'approx',nfrom:10,nto:999}]],
+  gen(s){if(s.kind==='approx'){let lo=Math.max(10,Math.min(s.nfrom,s.nto)),hi=Math.max(lo+3,Math.max(s.nfrom,s.nto)),N;do{N=R(lo,hi);}while(Number.isInteger(Math.sqrt(N)));return {N};}
+    const [lo,hi]=rng(s,'from','to');return {r:R(lo,hi)};},
+  fits(p,s){if(s.kind==='approx')return 'N' in p;const [lo,hi]=rng(s,'from','to');return 'r' in p&&p.r>=lo&&p.r<=hi;},
+  ease:p=>'r' in p?rootEase(p.r):0,
+  build(p){if('N' in p){const N=p.N,t=Math.sqrt(N);return {text:`√${N}`,label:'to 2 decimal places (±0.05 accepted)',ans:t.toFixed(2),approx:{v:t,tol:0.05,dec:2},key:`sra:${N}`,explain:()=>sqrtApproxExplain(N),
+      choices:()=>shuffle([t.toFixed(2),(t+0.1).toFixed(2),(t-0.1).toFixed(2),(t+0.2).toFixed(2)])};}
+    const r=p.r;return {text:`√${r*r}`,ans:r,key:`sr:${r}`,explain:()=>sqrtExplain(r),choices:()=>rootChoices(r,false)};}});
+
+D({id:'cbrt',name:'Cube roots',glyph:'∛',group:'core',tag:'Last-digit map + leading group',par:5,learn:'cubes',
+  fields:[{k:'from',label:'Root from',type:'num',min:1,max:999,def:11},{k:'to',label:'Root to',type:'num',min:1,max:999,def:99}],
+  presets:[['Roots 1–20',{from:1,to:20}],['Roots 11–99 (up to 6 digits)',{from:11,to:99}],['Roots 100–999 (7–9 digits)',{from:100,to:999}]],
+  gen(s){const [lo,hi]=rng(s,'from','to');return {r:R(lo,hi)};},
+  fits(p,s){const [lo,hi]=rng(s,'from','to');return p.r>=lo&&p.r<=hi;},
+  ease:p=>rootEase(p.r),
+  build({r}){return {text:`∛${r**3}`,ans:r,key:`cr:${r}`,explain:()=>cbrtExplain(r),choices:()=>rootChoices(r,true)};}});
+
+const rd=d=>R(pow10(d-1),pow10(d)-1);
+const rdNz=d=>{let v;do{v=rd(d);}while(d>1&&v%10===0);return v;};
+D({id:'mult',name:'Multiplication',glyph:'a×b',group:'ops',tag:'2×1 up to 4×4 digits, criss-cross method',par:8,learn:'multiply',
+  fields:[{k:'d1',label:'Digits in first',type:'num',min:1,max:5,def:2},{k:'d2',label:'Digits in second',type:'num',min:1,max:5,def:2}],
+  presets:[['2 × 1',{d1:2,d2:1}],['2 × 2',{d1:2,d2:2}],['3 × 1',{d1:3,d2:1}],['3 × 2',{d1:3,d2:2}],['3 × 3',{d1:3,d2:3}]],
+  gen(s){return {x:rdNz(s.d1),y:rdNz(s.d2)};},
+  fits(p,s){return ndig(p.x)===s.d1&&ndig(p.y)===s.d2;},
+  ease:p=>Math.max(multEase(p.x),multEase(p.y)),
+  build({x,y}){return {text:`${x} × ${y}`,ans:x*y,key:`m:${x}x${y}`,explain:()=>multExplain(x,y)};}});
+
+D({id:'add',name:'Addition',glyph:'+',group:'ops',tag:'Several numbers, left-to-right adding',par:6,learn:'addsub',
+  fields:[{k:'terms',label:'How many numbers',type:'num',min:2,max:8,def:3},{k:'d',label:'Digits each',type:'num',min:1,max:7,def:3}],
+  presets:[['2 × 3-digit',{terms:2,d:3}],['3 × 3-digit',{terms:3,d:3}],['4 × 2-digit',{terms:4,d:2}],['2 × 4-digit',{terms:2,d:4}],['5 × 3-digit',{terms:5,d:3}]],
+  gen(s){return {nums:Array.from({length:s.terms},()=>rd(s.d))};},
+  build({nums}){return {text:nums.join(' + '),ans:nums.reduce((a,b)=>a+b,0),key:`a:${nums.join('+')}`,explain:()=>addExplain(nums)};}});
+
+D({id:'sub',name:'Subtraction',glyph:'−',group:'ops',tag:'Compensation and counting up',par:6,learn:'addsub',
+  fields:[{k:'d1',label:'Digits in first',type:'num',min:2,max:7,def:3},{k:'d2',label:'Digits in second',type:'num',min:1,max:7,def:3}],
+  presets:[['3 − 3 digit',{d1:3,d2:3}],['3 − 2 digit',{d1:3,d2:2}],['4 − 3 digit',{d1:4,d2:3}],['4 − 4 digit',{d1:4,d2:4}],['5 − 4 digit',{d1:5,d2:4}]],
+  gen(s){const d2=Math.min(s.d1,s.d2);let a,b;do{a=rd(s.d1);b=rd(d2);}while(b>=a||b%10===0);return {a,b};},
+  build({a,b}){return {text:`${a} − ${b}`,ans:a-b,key:`s:${a}-${b}`,explain:()=>subExplain(a,b)};}});
+
+D({id:'x11',name:'Multiply by 11',glyph:'×11',group:'ops',tag:'Neighbour-sum rule with carries',par:4,learn:'x11',
+  fields:[{k:'min',label:'Fewest digits',type:'num',min:2,max:7,def:2},{k:'max',label:'Most digits',type:'num',min:2,max:7,def:4}],
+  presets:[['2-digit',{min:2,max:2}],['3-digit',{min:3,max:3}],['2–4 digits',{min:2,max:4}],['4–6 digits',{min:4,max:6}]],
+  gen(s){const [lo,hi]=rng(s,'min','max');return {n:rd(R(lo,hi))};},
+  build({n}){return {text:`${n} × 11`,ans:n*11,key:`e:${n}`,explain:()=>x11Explain(n)};}});
+
+D({id:'x9',name:'Multiply by 9, 99, 999',glyph:'×99',group:'ops',tag:'(n − 1) | complement',par:4,learn:'x9',
+  fields:[{k:'which',label:'Multiply by',type:'multi',opts:[['1','9'],['2','99'],['3','999']],def:['1','2','3']},{k:'max',label:'Most digits in the number',type:'num',min:1,max:5,def:3}],
+  gen(s){const k=Number(pick(s.which.length?s.which:['2']));const d=R(1,Math.max(1,Math.min(s.max,k+1)));return {n:rd(d)<2?R(2,9):rd(d),k};},
+  build({n,k}){const m=pow10(k)-1;return {text:`${n} × ${m}`,ans:n*m,key:`n:${n}x${m}`,explain:()=>x9Explain(n,k)};}});
+
+D({id:'comp',name:'Subtract from 100, 50, 90, 180',glyph:'100−',group:'ops',tag:'Complements for %, angles, change',par:2.5,learn:'complements',
+  fields:[{k:'bases',label:'Subtract from',type:'multi',opts:[['100','100'],['50','50'],['90','90'],['180','180'],['360','360'],['1000','1000']],def:['100','50','90','180']},
+    {k:'dec',label:'Decimals (.25 / .5 / .75)',type:'seg',opts:[['no','Whole numbers'],['some','Some decimals']],def:'no'}],
+  gen(s){const base=Number(pick(s.bases.length?s.bases:['100']));let x=R(1,base-1);if(s.dec==='some'&&Math.random()<.45){x=R(1,base-1)-pick([.25,.5,.75]);if(x<=0)x+=1;}return {base,x};},
+  build({base,x}){return {text:`${base} − ${nf(x)}`,ans:nf(base-x),key:`c:${base}-${nf(x)}`,explain:()=>compExplain(base,x)};}});
+
+D({id:'nearbase',name:'Near-base multiply',glyph:'98×97',group:'ops',tag:'Base 100, 1000, 50 and working bases',par:6,learn:'multiply',
+  fields:[{k:'bases',label:'Bases',type:'multi',opts:[['100','Near 100'],['1000','Near 1000'],['50','Near 50'],['wb','200 – 900']],def:['100']},{k:'spread',label:'Max distance from base',type:'num',min:1,max:30,def:12}],
+  gen(s){const t=pick(s.bases.length?s.bases:['100']);const B=t==='wb'?R(2,9)*100:Number(t);const sp=B===50?Math.min(s.spread,9):s.spread;const dv=()=>{let d;do{d=R(-sp,sp);}while(d===0);return d;};return {x:B+dv(),y:B+dv(),B};},
+  build({x,y,B}){return {text:`${x} × ${y}`,ans:x*y,key:`nb:${x}x${y}`,explain:()=>[nearBaseMethod(x,y,B),crissCross(x,y)]};}});
+
+D({id:'div',name:'Division',glyph:'÷',group:'ops',tag:'Exact division by chunking',par:7,learn:'division',
+  fields:[{k:'maxd',label:'Largest divisor',type:'num',min:3,max:999,def:25},{k:'qd',label:'Digits in the answer',type:'num',min:1,max:4,def:2}],
+  presets:[['÷ up to 12',{maxd:12,qd:2}],['÷ up to 25',{maxd:25,qd:2}],['÷ up to 25, 3-digit answers',{maxd:25,qd:3}],['÷ 2-digit',{maxd:99,qd:2}]],
+  gen(s){let b;do{b=R(3,Math.max(3,s.maxd));}while(b%10===0);const q=rd(s.qd);return {a:b*q,b};},
+  build({a,b}){return {text:`${a} ÷ ${b}`,ans:a/b,key:`d:${a}/${b}`,explain:()=>divExplain(a,b)};}});
+
+function fracChoices(num,den){
+  const set=new Set(),me=`${num}/${den}`;
+  const cand=[[num+1,den],[num-1,den],[num,den+1],[num,den-1],[num+1,den+1],[den-num,den],[num,den*2],[num*2,den+1]];
+  for(const [a,b] of cand){if(a>0&&b>1&&a!==b){const g=gcd(a,b),s=`${a/g}/${b/g}`;if(s!==me)set.add(s);}}
+  return shuffle([me,...shuffle([...set]).slice(0,3)]);
+}
+D({id:'frac',name:'Fractions ↔ %',glyph:'⅜',group:'exam',tag:'1/2 to 1/30, both directions',par:4,learn:'fractions',
+  fields:[{k:'maxDen',label:'Denominators up to',type:'num',min:2,max:50,def:20},{k:'unit',label:'Fractions',type:'seg',opts:[['unit','Only 1/n'],['all','Any numerator']],def:'all'},
+    {k:'dir',label:'Direction',type:'seg',opts:[['f2p','Fraction → %'],['p2f','% → fraction'],['mix','Mix']],def:'f2p'}],
+  presets:[['1/2 – 1/10',{maxDen:10}],['up to 1/20',{maxDen:20}],['up to 1/30',{maxDen:30}]],
+  gen(s){const den=R(2,Math.max(2,s.maxDen));let num=1;if(s.unit==='all'){do{num=R(1,den-1);}while(gcd(num,den)!==1);}const dir=s.dir==='mix'?pick(['f2p','p2f']):s.dir;return {num,den,dir};},
+  build({num,den,dir}){const pm=pctMixed(num,den),v=100*num/den,key=`f:${num}/${den}:${dir}`;
+    if(dir==='p2f')return {text:`${pm.html}% = <span class="blank">?</span>`,label:'as a fraction (lowest terms)',ans:`${num}/${den}`,needsSlash:true,key,
+      check:str=>{const m=/^(\d+)\/(\d+)$/.exec(str);return !!m&&Number(m[2])>0&&Number(m[1])*den===Number(m[2])*num;},explain:()=>fracExplain(num,den,'p2f'),choices:()=>fracChoices(num,den)};
+    const term=isTerm(num,den);const ans=term?nf(v):v.toFixed(2);
+    return {text:`${frac(num,den)} = <span class="blank">?</span>%`,label:term?'':'2 decimal places (±0.02 accepted)',ans,approx:term?null:{v,tol:0.02,dec:2},key,explain:()=>fracExplain(num,den,'f2p'),
+      choices:()=>{const alts=term?[v+1,v-1,v+2.5,v*1.1,v/2,v+5].map(nf):[v+0.5,v-0.5,v+1.11,v-1.11,v+2].map(x=>x.toFixed(2));return shuffle([ans,...shuffle([...new Set(alts)].filter(x=>x!==ans&&Number(x)>0)).slice(0,3)]);}};}});
+
+D({id:'pctof',name:'Percentage of a number',glyph:'%',group:'exam',tag:'37.5% of 640 in one step',par:5,learn:'percent',
+  fields:[{k:'set',label:'Percent values',type:'seg',opts:[['easy','Common (5% – 175%)'],['hard','Incl. 33⅓, 14²⁄₇, 8⅓ …'],['both','Both']],def:'both'}],
+  gen(s){let num,den;const useHard=s.set==='hard'||(s.set==='both'&&Math.random()<.4);if(useHard)[num,den]=pick(PCTS_HARD);else{const p=pick(PCTS);num=p[1];den=p[2];}
+    const m=R(2,Math.max(3,Math.floor(1200/den)));return {num,den,N:den*m};},
+  build({num,den,N}){const pm=pctMixed(num,den);return {text:`${pm.html}% <span class="sm">of</span> ${N}`,ans:N/den*num,key:`p:${num}/${den}of${N}`,explain:()=>pctOfExplain(num,den,N)};}});
+
+D({id:'unit',name:'Unit digit of powers',glyph:'7ⁿ',group:'exam',tag:'Cyclicity of 2, 3, 4, 7, 8, 9',par:5,learn:'unitdigit',
+  fields:[{k:'maxb',label:'Largest base',type:'num',min:2,max:9999,def:99},{k:'maxp',label:'Largest power',type:'num',min:5,max:9999,def:250}],
+  gen(s){let a;do{a=R(2,Math.max(2,s.maxb));}while(a%10===0&&Math.random()<.8);return {a,n:R(5,Math.max(5,s.maxp))};},
+  build({a,n}){const c=CYC[a%10],ans=c[(n-1)%c.length];return {text:`<span class="sm">unit digit of</span> ${a}<sup>${n}</sup>`,ans,key:`u:${a}^${n}`,explain:()=>unitExplain(a,n),
+    choices:()=>{const s=new Set([ans]);while(s.size<4)s.add(R(0,9));return shuffle([...s]).map(String);}};}});
+
+D({id:'dsum',name:'Spot the wrong product',glyph:'Σ9',group:'exam',tag:'Digit-sum check, answer Correct / Wrong',par:5,learn:'digitsum',mcqOnly:true,
+  fields:[{k:'size',label:'Size',type:'seg',opts:[['22','2 × 2 digits'],['32','3 × 2 digits'],['33','3 × 3 digits']],def:'32'}],
+  gen(s){const x=rdNz(Number(s.size[0])),y=rdNz(Number(s.size[1])),p=x*y;let shown=p;if(Math.random()<.5){do{const k=R(0,Math.max(0,ndig(p)-2)),d=pick([-3,-2,-1,1,2,3,4]);shown=p+d*pow10(k);}while(shown<=0||shown===p||ndig(shown)!==ndig(p));}return {x,y,shown};},
+  build({x,y,shown}){const ok=shown===x*y;return {text:`${x} × ${y} = ${shown}`,label:'Correct or wrong? Use digit sums, not full multiplication.',ans:ok?'Correct':'Wrong',key:`ds:${x}x${y}=${shown}`,explain:()=>dsumExplain(x,y,shown),choices:()=>['Correct','Wrong']};}});
+
+D({id:'mixed',name:'Mixed exam drill',glyph:'mix',group:'smart',tag:'Random questions from the drills you pick',par:5,learn:'start',delegate:true,
+  fields:[{k:'pool',label:'Draw from',type:'multi',opts:[['tables','Tables'],['squares','Squares'],['cubes','Cubes'],['sqrt','√'],['cbrt','∛'],['mult','×'],['add','+'],['sub','−'],['x11','×11'],['x9','×9s'],['comp','100−'],['nearbase','Near base'],['div','÷'],['frac','Fraction %'],['pctof','% of'],['unit','Unit digit']],
+    def:['tables','squares','cubes','sqrt','cbrt','mult','add','sub','x11','x9','comp','frac','pctof','div']}],
+  gen(s,st,getSettings){const id=pick(s.pool.length?s.pool:['tables']);const d=DR[id];return {d:id,p:d.gen(getSettings(id),{})};}});
+
+D({id:'weak',name:'Weak spots',glyph:'fix',group:'smart',tag:'Replays the facts you miss or answer slowly',par:5,learn:'start',delegate:true,fields:[],
+  gen(s,st,getSettings,weakList){if(!weakList||!weakList.length)return null;let f;let tries=0;do{f=weakList[Math.floor(Math.pow(Math.random(),1.6)*weakList.length)];tries++;}while(f.key===st.last&&tries<5&&weakList.length>1);st.last=f.key;return {d:f.d,p:f.p};}});
+
+function defaults(d){const s={};(d.fields||[]).forEach(f=>s[f.k]=Array.isArray(f.def)?f.def.slice():f.def);return s;}
+function sanitize(d,s){const o=defaults(d);for(const f of d.fields||[]){let v=s&&s[f.k]!==undefined?s[f.k]:o[f.k];
+  if(f.type==='num'){v=Math.round(Number(v));if(!isFinite(v))v=o[f.k];v=Math.min(f.max,Math.max(f.min,v));}
+  else if(f.type==='seg'){if(!f.opts.some(x=>x[0]===v))v=o[f.k];}
+  else if(f.type==='multi'){if(!Array.isArray(v))v=o[f.k];v=v.filter(x=>f.opts.some(y=>y[0]===x));if(!v.length)v=o[f.k].slice();}
+  o[f.k]=v;}return o;}
+
+/* numeric distractors for MCQ */
+function distract(ans){
+  const a=Number(ans),out=new Set();const dec=String(ans).includes('.')?String(ans).split('.')[1].length:0;
+  const steps=dec?[1,-1,10,-10,5,-5].map(x=>x*pow10(-dec)):[1,-1,10,-10,2,-2,9,-9,11,-11,100,-100,20,-20];
+  const swap=()=>{const s=String(Math.trunc(a));if(s.length<2)return null;return Number(s.slice(0,-2)+s.slice(-1)+s.slice(-2,-1));};
+  const c=[...steps.map(d=>a+d),swap()].filter(v=>v!==null&&v>0&&Math.abs(v-a)>1e-9).map(v=>dec?v.toFixed(dec):String(Math.round(v)));
+  shuffle(c).forEach(v=>{if(out.size<3&&v!==String(ans))out.add(v);});
+  return shuffle([String(ans),...out]);
+}
+if(typeof module!=='undefined')module.exports={DRILLS,DR,defaults,sanitize,distract,carryCols,pctMixed,isTerm,CYC};
+
+</script>
+<script>
+/* Tricks handbook. Each chapter = intro + method cards. A method: n (name), r (rule, one line), b (short html body), ex (worked examples: [question, step, step, …, final]), note. */
+const LEARN=[
+{id:'start',i:'00',title:'How to train',drill:'mixed',blurb:'Daily routine, modes and speed targets',
+ intro:'Speed in CGL Quant comes from three things: facts you recall instead of compute, a few shortcuts you apply without thinking, and quick checks that catch mistakes before you mark an option.',
+ m:[
+ {n:'25-minute daily routine',b:`<ul><li><b>5 min warm-up:</b> a 60-second Sprint of Tables and one of Squares.</li><li><b>10 min trick of the day:</b> read one chapter, play its drill in Practice until it feels automatic, then Sprint.</li><li><b>5 min exam mix:</b> Mixed exam drill, Sprint or Target.</li><li><b>5 min weak spots:</b> replays the exact facts you missed or answered slowly.</li></ul>`},
+ {n:'The four game modes',b:`<ul><li><b>Practice:</b> no clock. A wrong answer opens the worked trick for that exact question.</li><li><b>Sprint:</b> as many as you can in 30, 60 or 120 seconds.</li><li><b>Survival:</b> 3 lives; the clock per question shrinks as you go. Harder drills get more time.</li><li><b>Target:</b> 10, 20 or 30 questions; each miss adds 5 seconds.</li></ul>`,note:'Typing builds real recall. Use 4-option mode to practise elimination with unit digits and digit sums.'},
+ {n:'How weak spots work',b:`<p>Every fact you answer is placed in one of six boxes. A miss sends it to box 0 and it comes back within minutes. A fast correct answer moves it up a box, and each box waits longer before asking again (10 min, 1 hour, 1 day, 3 days, 8 days).</p><p>The red number on the Weak spots tile is how many facts are due right now. Normal drills also slip in your due facts from time to time.</p>`},
+ {n:'Speed targets',b:`<ul><li>Tables: 2–3 s</li><li>Squares to 40: about 2 s</li><li>2-digit squares: 4–6 s</li><li>4-digit square roots: about 5 s</li><li>2-digit × 2-digit: 8–10 s</li></ul>`,note:'Stars on a drill compare your best Sprint pace with its target.'}
+ ]},
+{id:'tables',i:'01',title:'Tables 2 to 30+',drill:'tables',blurb:'Split, round up, teen × teen, doubling',
+ intro:'Tables up to 20 should be pure recall. From 21 to 30 and beyond, these splits keep you near 2 seconds.',
+ m:[
+ {n:'Split into tens and units',r:'27 × 8 = 20 × 8 + 7 × 8',ex:[['27 × 8','20 × 8 = 160','7 × 8 = 56','160 + 56 = 216']]},
+ {n:'Round up, then take back',r:'Best when the number ends in 7, 8 or 9',ex:[['29 × 7','30 × 7 = 210','take back 1 × 7 = 7','210 − 7 = 203'],['28 × 6','30 × 6 = 180','take back 2 × 6 = 12','180 − 12 = 168']]},
+ {n:'Teen × teen',r:'Add one number to the other\'s unit digit, × 10, then add the unit digits\' product',ex:[['13 × 17','13 + 7 = 20 → 200','3 × 7 = 21','200 + 21 = 221'],['16 × 18','16 + 8 = 24 → 240','6 × 8 = 48','240 + 48 = 288']]},
+ {n:'Doubling chains',r:'× 4 = double twice; × 8 = double three times',ex:[['23 × 8','23 → 46','46 → 92','92 → 184']]},
+ {n:'× 5, × 9, × 25',ex:[['26 × 5','26 × 10 = 260','half → 130'],['24 × 9','24 × 10 = 240','240 − 24 = 216'],['25 × 14','14 × 100 = 1400','÷ 4 → 350']]},
+ {n:'Walk from a neighbour',ex:[['17 × 8','17 × 7 = 119','+ 17 → 136']],note:'Unit digits of a table repeat in a fixed pattern. For 7: 7, 4, 1, 8, 5, 2, 9, 6, 3, 0. Knowing it lets you reject a wrong option instantly.'}
+ ]},
+{id:'squares',i:'02',title:'Squares: 7 methods',drill:'squares',blurb:'Ends in 5, near 50, base 100, column, …',
+ intro:'Know 1–30 cold and ideally 1–50. For anything else, pick the method that fits the number.',
+ m:[
+ {n:'Numbers ending in 5',r:'Drop the 5, multiply by the next number, write 25',ex:[['65²','6 × 7 = 42','write 25 → 4225'],['115²','11 × 12 = 132','write 25 → 13225']]},
+ {n:'Near 50',r:'(50 ± d)² = (25 ± d) | d² as two digits',ex:[['53²','25 + 3 = 28','3² = 09','2809'],['46²','25 − 4 = 21','4² = 16','2116']]},
+ {n:'Base 100',r:'n² = (n + d) | d², where d = n − 100 (right part two digits)',ex:[['97²','97 − 3 = 94','3² = 09','9409'],['108²','108 + 8 = 116','8² = 64','11664'],['112²','112 + 12 = 124','12² = 144 → keep 44, carry 1','12544']]},
+ {n:'Working base 200, 300, …',r:'Base k × 100: left = (n + d) × k, right = d² (two digits)',ex:[['205²','(205 + 5) × 2 = 420','5² = 25','42025'],['296²','(296 − 4) × 3 = 876','4² = 16','87616']]},
+ {n:'Column method (a + b)²',r:'Digits a b → a² | 2ab | b², then carry right to left',ex:[['37²','columns 9 | 42 | 49','49 → write 9, carry 4','42 + 4 = 46 → write 6, carry 4','9 + 4 = 13 → 1369']],note:'Three digits a b c: a² | 2ab | 2ac + b² | 2bc | c². Example 123² → 1 | 4 | 10 | 12 | 9 → 15129.'},
+ {n:'Round to the nearest ten',r:'n² = (n − d)(n + d) + d²',ex:[['48²','50 × 46 = 2300','+ 2² = 4','2304'],['83²','80 × 86 = 6880','+ 3² = 9','6889']]},
+ {n:'From a square you know',r:'(n + 1)² = n² + n + (n + 1)',ex:[['31²','30² = 900','+ 30 + 31','961']]},
+ {n:'Facts that kill wrong options',b:`<ul><li>A perfect square ends only in 0, 1, 4, 5, 6 or 9.</li><li>Its digit sum reduces to 1, 4, 7 or 9.</li><li>If it ends in 0, it ends in an even number of zeros.</li><li>Squares of numbers ending in 5 end in 25.</li></ul>`}
+ ]},
+{id:'roots',i:'03',title:'Square roots: 6 methods',drill:'sqrt',blurb:'Unit digit + bracket, factors, long division',
+ intro:'For perfect squares, method 1 answers any size in a few seconds. The others cover non-perfect squares and checking.',
+ m:[
+ {n:'Unit digit + bracketing',r:'Unit digit gives two candidates; the leftover number picks the tens',b:`<div class="tablewrap"><table class="t"><tr><th>Square ends in</th><td>1</td><td>4</td><td>9</td><td>6</td><td>5</td><td>0</td></tr><tr><th>Root ends in</th><td>1/9</td><td>2/8</td><td>3/7</td><td>4/6</td><td>5</td><td>0</td></tr></table></div><p>To choose between the two candidates, compare the leftover with k × (k + 1). Bigger or equal → the larger candidate.</p>`,
+  ex:[['√7056','ends in 6 → 4 or 6','drop 56 → 70; 8² = 64 ≤ 70 → 8','8 × 9 = 72 > 70 → smaller','84'],['√54756','ends in 6 → 4 or 6','drop 56 → 547; 23² = 529 ≤ 547 → 23','23 × 24 = 552 > 547 → smaller','234']],
+  note:'Why k × (k + 1)? Because (k5)² = k(k + 1) | 25 sits exactly between (k0)² and ((k+1)0)².'},
+ {n:'Prime factorisation',r:'Halve every power',ex:[['√1764','1764 = 2² × 3² × 7²','2 × 3 × 7','42']],note:'Also proves whether a number is a perfect square: every power must be even.'},
+ {n:'Long division (exact digits)',r:'Pair digits, then (2 × root so far)_ × _ ≤ remainder',ex:[['√15129','pairs 1 | 51 | 29','1² = 1, rem 0 → 51','22 × 2 = 44, rem 7 → 729','243 × 3 = 729, rem 0','123'],['√2','1² = 1, rem 1 → 100','24 × 4 = 96, rem 4 → 400','281 × 1 = 281','1.41']]},
+ {n:'Approximation formula',r:'√N ≈ a + (N − a²) ÷ 2a, a² the nearest square',ex:[['√50','7² = 49, diff 1','7 + 1/14','≈ 7.07'],['√80','9² = 81, diff −1','9 − 1/18','≈ 8.94']],note:'The estimate is always a hair above the true value.'},
+ {n:'Eliminate options without solving',b:`<ul><li>Unit digit: √ of a number ending in 9 ends in 3 or 7.</li><li>Digit sum: the option squared must reduce like the question.</li><li>Range: √ of a 5-digit number lies between 100 and 316.</li></ul>`},
+ {n:'Decimals and values to memorise',b:`<p>Pair digits outward from the decimal point: √0.0049 = 0.07, √1.44 = 1.2, √0.000169 = 0.013.</p><div class="tablewrap"><table class="t"><tr><th>√2</th><th>√3</th><th>√5</th><th>√6</th><th>√7</th><th>√8</th><th>√10</th></tr><tr><td>1.414</td><td>1.732</td><td>2.236</td><td>2.449</td><td>2.646</td><td>2.828</td><td>3.162</td></tr></table></div>`}
+ ]},
+{id:'cubes',i:'04',title:'Cubes and cube roots',drill:'cbrt',blurb:'Ratio method, last-digit map',
+ intro:'Learn cubes to 20. With the last-digit map, cube roots of up to 9-digit numbers take seconds.',
+ m:[
+ {n:'Cubes 1–20',b:'<div data-gen="cubetable"></div>'},
+ {n:'Ratio method for 2-digit cubes',r:'a³ | a²b | ab² | b³, add double the middle two, carry',ex:[['23³','row 1: 8 | 12 | 18 | 27','row 2: 8 | 36 | 54 | 27','27 → 7 c2; 56 → 6 c5; 41 → 1 c4; 12','12167']]},
+ {n:'Cube roots of perfect cubes',r:'Unit digit → root\'s unit digit; drop 3 digits → largest cube ≤ the rest',b:`<div class="tablewrap"><table class="t"><tr><th>Cube ends in</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr><tr><th>Root ends in</th><td>0</td><td>1</td><td>8</td><td>7</td><td>4</td><td>5</td><td>6</td><td>3</td><td>2</td><td>9</td></tr></table></div><p>Only 2↔8 and 3↔7 swap.</p>`,
+  ex:[['∛175616','ends in 6 → 6','drop 616 → 175; 5³ = 125 ≤ 175 → 5','56'],['∛12812904','ends in 4 → 4','drop 904 → 12812; 23³ = 12167 ≤ 12812 → 23','234']]},
+ {n:'Checks and identities',b:`<ul><li>A perfect cube's digit sum reduces to 1, 8 or 9.</li><li>a³ + b³ = (a + b)(a² − ab + b²)</li><li>a³ − b³ = (a − b)(a² + ab + b²)</li><li>(a + b)³ = a³ + b³ + 3ab(a + b)</li></ul>`}
+ ]},
+{id:'multiply',i:'05',title:'Multiplication shortcuts',drill:'mult',blurb:'Criss-cross, base method, special pairs',
+ intro:'Criss-cross works for every product. The special patterns below are faster when they apply, so check for them first.',
+ m:[
+ {n:'Vertical & crosswise (criss-cross)',r:'tens × tens | cross products added | units × units, carry right to left',ex:[['43 × 27','4×2 = 8 | 4×7 + 3×2 = 34 | 3×7 = 21','21 → 1 carry 2','34 + 2 = 36 → 6 carry 3','8 + 3 = 11','1161'],['123 × 456','4 | 13 | 28 | 27 | 18','carry right to left','56088']]},
+ {n:'Base method near 100 / 1000',r:'Left = number + other\'s deviation; right = deviation × deviation',ex:[['96 × 98','96 − 2 = 94','(−4)(−2) = 08','9408'],['104 × 97','104 − 3 = 101','4 × (−3) = −12 → borrow','10088'],['996 × 993','996 − 7 = 989','(−4)(−7) = 028','989028']],note:'Near 50: work as base 100, then halve the left part. 48 × 47 → 45 × 50 + 6 = 2256.'},
+ {n:'Same tens, units add to 10',ex:[['43 × 47','4 × 5 = 20','3 × 7 = 21','2021'],['82 × 88','8 × 9 = 72','2 × 8 = 16','7216']]},
+ {n:'Same units, tens add to 10',ex:[['47 × 67','4 × 6 + 7 = 31','7² = 49','3149']]},
+ {n:'Around a middle number',r:'(m − d)(m + d) = m² − d²',ex:[['47 × 53','50² = 2500','− 3² = 9','2491'],['38 × 42','40² = 1600','− 2² = 4','1596']]},
+ {n:'× 5, × 25, × 125, doubling–halving',ex:[['48 × 25','4800 ÷ 4','1200'],['64 × 125','64000 ÷ 8','8000'],['16 × 35','8 × 70','560']]}
+ ]},
+{id:'x11',i:'06',title:'Multiply by 11',drill:'x11',blurb:'Neighbour sums with carries',
+ intro:'Write the first digit, each pair of neighbours added, then the last digit. Carry right to left.',
+ m:[
+ {n:'Two digits',ex:[['52 × 11','5 | 5 + 2 | 2','572'],['87 × 11','8 | 15 | 7','carry 1 → 957']]},
+ {n:'Longer numbers',ex:[['3426 × 11','3 | 7 | 6 | 8 | 6','37686'],['7894 × 11','7 | 15 | 17 | 13 | 4','4; 3 c1; 18 → 8 c1; 16 → 6 c1; 8','86834']]},
+ {n:'Extension: × 111',r:'Add groups of up to three neighbours',ex:[['123 × 111','1 | 1+2 | 1+2+3 | 2+3 | 3','13653']]}
+ ]},
+{id:'x9',i:'07',title:'Multiply by 9, 99, 999',drill:'x9',blurb:'(n − 1) | complement',
+ intro:'Multiplying by a row of nines is subtraction in disguise.',
+ m:[
+ {n:'Same number of digits as nines',r:'n × 99…9 = (n − 1) | complement of n',ex:[['67 × 99','67 − 1 = 66','100 − 67 = 33','6633'],['456 × 999','455','1000 − 456 = 544','455544']]},
+ {n:'Fewer digits than nines',r:'Same rule; pad the complement',ex:[['23 × 999','22','1000 − 23 = 977','22977'],['8 × 99','7','100 − 8 = 92','792']]},
+ {n:'More digits than nines',ex:[['1234 × 99','123400 − 1234','122166'],['47 × 9','470 − 47','423']]}
+ ]},
+{id:'complements',i:'08',title:'Subtract from 100, 50, 90, 180',drill:'comp',blurb:'All from 9, last from 10; count up',
+ intro:'Used constantly: percentage left over, discounts, change, complementary angles (90) and supplementary or triangle angles (180).',
+ m:[
+ {n:'From 100, 1000, 10000',r:'All from 9, the last from 10',ex:[['100 − 47','9 − 4 = 5','10 − 7 = 3','53'],['1000 − 638','9−6, 9−3, 10−8','362'],['1000 − 470','work on 47 → 53','put the zero back','530']]},
+ {n:'From 50, 90, 180, 360',ex:[['50 − 17','100 − 17 = 83','− 50','33'],['90 − 37','100 − 37 = 63','− 10','53'],['180 − 67','200 − 67 = 133','− 20','113'],['360 − 145','400 − 145 = 255','− 40','215']]},
+ {n:'Count up (works for everything)',ex:[['180 − 67','67 → 70 (+3)','70 → 100 (+30)','100 → 180 (+80)','113']]},
+ {n:'Decimals',ex:[['100 − 37.5','100 − 38 = 62','add back 0.5','62.5']]}
+ ]},
+{id:'addsub',i:'09',title:'Addition and subtraction',drill:'add',blurb:'Left to right, round and adjust',
+ intro:'You read numbers from the left, so add from the left too.',
+ m:[
+ {n:'Add left to right',ex:[['487 + 356 + 219','hundreds 900','tens 140','units 22','1062']]},
+ {n:'Round and adjust',ex:[['467 + 298','467 + 300 = 767','− 2','765']]},
+ {n:'Pair to round numbers',ex:[['23 + 48 + 77 + 52','23 + 77 = 100','48 + 52 = 100','200']]},
+ {n:'Subtract: round what you take away',ex:[['732 − 389','732 − 400 = 332','+ 11 back','343']]},
+ {n:'Same change to both numbers',r:'The gap is unchanged if you add the same amount to both',ex:[['803 − 497','add 3 to both','806 − 500','306']]},
+ {n:'Count up',ex:[['1003 − 768','768 → 770 (+2)','770 → 800 (+30)','800 → 1003 (+203)','235']]}
+ ]},
+{id:'fractions',i:'10',title:'Fractions ↔ percentages',drill:'frac',blurb:'1/1 to 1/30 and how to build multiples',
+ intro:'Most percentage, profit-loss, ratio and DI questions become one-step calculations once these values are automatic.',
+ m:[
+ {n:'The 1/1 to 1/30 table',b:'<div data-gen="fractable"></div>'},
+ {n:'Build multiples from the unit fraction',ex:[['3/8','1/8 = 12.5%','× 3','37.5%'],['5/6','1/6 = 16⅔%','× 5','83⅓%'],['2/7','1/7 = 14²⁄₇%','× 2','28⁴⁄₇% ≈ 28.57%']]},
+ {n:'Use the complement',ex:[['7/8','100 − 12.5','87.5%'],['8/9','100 − 11.11','88.89%']]},
+ {n:'Handy pairs',b:`<ul><li>1/9 = 11.11% and 1/11 = 9.09%</li><li>1/6 = 16.67% and 1/12 = 8.33%</li><li>1/8 = 12.5%, 1/16 = 6.25%, 1/32 = 3.125%</li><li>1/7 = 14.28%, 1/14 = 7.14%, 1/28 = 3.57%</li></ul>`}
+ ]},
+{id:'percent',i:'11',title:'Percentage shortcuts',drill:'pctof',blurb:'Fraction form, 10% blocks, successive change',
+ intro:'Turn percentages into fractions, or build them from 10%, 5% and 1% blocks.',
+ m:[
+ {n:'Percent → fraction',ex:[['37.5% of 640','= 3/8 × 640','640 ÷ 8 = 80','× 3','240'],['16⅔% of 4200','= 1/6 × 4200','700']]},
+ {n:'Build from 10%, 5%, 1%',ex:[['35% of 460','10% = 46 → 30% = 138','5% = 23','161']]},
+ {n:'Swap the numbers',r:'x% of y = y% of x',ex:[['8% of 25','= 25% of 8','2'],['36% of 50','= 50% of 36','18']]},
+ {n:'Successive change',r:'Two changes a% and b% → a + b + ab/100 overall',ex:[['+20% then −10%','20 − 10 − 2','+8%'],['+10% then +10%','10 + 10 + 1','+21%']]},
+ {n:'Keep spending the same',r:'Price up r% → cut use by r/(100 + r) × 100%',ex:[['Price up 25%','25/125','cut 20%']]}
+ ]},
+{id:'division',i:'12',title:'Division and divisibility',drill:'div',blurb:'Chunking, ÷5/25/125, rules for 2–13',
+ intro:'Take out easy multiples, and test divisibility before dividing.',
+ m:[
+ {n:'Chunking',ex:[['1428 ÷ 17','17 × 80 = 1360, left 68','17 × 4 = 68','84']]},
+ {n:'÷ 5, 25, 125',ex:[['345 ÷ 5','690 ÷ 10','69'],['1150 ÷ 25','4600 ÷ 100','46'],['2750 ÷ 125','22000 ÷ 1000','22']]},
+ {n:'Divisibility rules',b:`<div class="tablewrap"><table class="t"><tr><th>By</th><th>Rule</th><th>Example</th></tr>
+<tr><td>3, 9</td><td>digit sum divisible</td><td>4518 → 18 ✓</td></tr>
+<tr><td>4</td><td>last two digits</td><td>7316 → 16 ✓</td></tr>
+<tr><td>8</td><td>last three digits</td><td>5104 → 104 ✓</td></tr>
+<tr><td>6, 12</td><td>2 and 3 / 3 and 4</td><td>—</td></tr>
+<tr><td>7</td><td>double last digit, subtract from rest</td><td>343 → 34 − 6 = 28 ✓</td></tr>
+<tr><td>11</td><td>alternate digit sums differ by 0 or 11k</td><td>2728 → 4 − 15 = −11 ✓</td></tr>
+<tr><td>13</td><td>add 4 × last digit to rest</td><td>169 → 16 + 36 = 52 ✓</td></tr></table></div>`}
+ ]},
+{id:'unitdigit',i:'13',title:'Unit digits and cyclicity',drill:'unit',blurb:'Cycles of 2, 3, 4, 7, 8, 9',
+ intro:'Only the base\'s unit digit matters, and its powers repeat in a short cycle.',
+ m:[
+ {n:'The cycles',b:`<div class="tablewrap"><table class="t"><tr><th>Ends in</th><th>Cycle</th><th>Length</th></tr><tr><td>0, 1, 5, 6</td><td>itself</td><td>1</td></tr><tr><td>2</td><td>2, 4, 8, 6</td><td>4</td></tr><tr><td>3</td><td>3, 9, 7, 1</td><td>4</td></tr><tr><td>4</td><td>4, 6</td><td>2</td></tr><tr><td>7</td><td>7, 9, 3, 1</td><td>4</td></tr><tr><td>8</td><td>8, 4, 2, 6</td><td>4</td></tr><tr><td>9</td><td>9, 1</td><td>2</td></tr></table></div>`},
+ {n:'Using the remainder',r:'Power ÷ cycle length: remainder r → r-th term; remainder 0 → last term',ex:[['7⁹³','93 ÷ 4 leaves 1','first term','7'],['2¹⁰⁰','100 ÷ 4 leaves 0','last term','6'],['124³⁷','ends in 4, odd power','4']]},
+ {n:'Products',ex:[['unit digit of 23 × 47 × 59','3 × 7 × 9 = 189','9']]}
+ ]},
+{id:'digitsum',i:'14',title:'Digit-sum check',drill:'dsum',blurb:'Casting out nines to catch mistakes',
+ intro:'Reduce each number to one digit by adding its digits (9 counts as 0). The operation on the reduced digits must match the reduced answer.',
+ m:[
+ {n:'Checking a product',ex:[['47 × 23 = 1081?','47 → 2, 23 → 5','2 × 5 = 10 → 1','1081 → 1','consistent ✓'],['68 × 34 = 2302?','68 → 5, 34 → 7','5 × 7 = 35 → 8','2302 → 7','wrong (it is 2312)']]},
+ {n:'Its one blind spot',b:'<p>Swapped digits (2312 vs 2132) keep the same digit sum. Check the unit digit as well.</p>'}
+ ]},
+{id:'approx',i:'15',title:'Approximation',drill:'mixed',blurb:'Round, balance, then pick the option',
+ intro:'When the options are far apart, round each number to something friendly and pick the closest option.',
+ m:[
+ {n:'Round and compare',ex:[['49.8 × 20.1','≈ 50 × 20','≈ 1000'],['1599 ÷ 39.9','≈ 1600 ÷ 40','≈ 40']]},
+ {n:'Rules of thumb',b:`<ul><li>Round one factor up and the other down to keep a product balanced.</li><li>33% ≈ 1/3, 66% ≈ 2/3, 12% ≈ 1/8, 14% ≈ 1/7.</li><li>Stop approximating when two options are within about 2% of each other. Then calculate exactly.</li></ul>`}
+ ]}
+];
+
+</script>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const HOSTED_URL="https://harshyadav812.github.io/calc_booster/";
+const STORE='cgl-calc-booster-v1';
+const blank=()=>({v:2,xp:0,correct:0,attempts:0,days:{},drills:{},facts:{},badges:{},settings:{},
+  prefs:{sound:true,haptics:true,instant:false,fadeEasy:true,keypad:'calc',theme:'system',style:'type',mode:'sprint',sprint:60,target:20,goal:100,installHidden:false},sets:{t:{},sq:{}},seen:{},read:{}});
+let S=load();
+function merge(o){const b=blank();if(o&&o.facts&&typeof o.facts==='object'){for(const k of Object.keys(o.facts)){const f=o.facts[k];if(!f||typeof f!=='object'||/[<>&]/.test(JSON.stringify(f.p||{})))delete o.facts[k];}}if(o&&o.prefs)o.prefs.goal=Number(o.prefs.goal)||100;return Object.assign(b,o,{prefs:Object.assign(b.prefs,o.prefs||{}),sets:Object.assign(b.sets,o.sets||{})});}
+function load(){try{const raw=localStorage.getItem(STORE);if(raw)return merge(JSON.parse(raw));}catch(e){}return blank();}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1,2)}-${pad(d.getDate(),2)}`;
+const today=()=>dkey(new Date());
+const level=xp=>Math.floor(Math.sqrt(xp/60))+1, xpAt=L=>60*(L-1)*(L-1);
+const RANKS=[[1,'Aspirant'],[3,'Number Cruncher'],[6,'Tier-1 Ready'],[10,'Tier-2 Ready'],[15,'Mental Math Pro'],[20,'Topper'],[30,'Human Calculator']];
+const rank=L=>RANKS.filter(r=>L>=r[0]).pop()[1];
+function streakDays(){let n=0;const d=new Date();if((S.days[dkey(d)]||0)<20)d.setDate(d.getDate()-1);while((S.days[dkey(d)]||0)>=20){n++;d.setDate(d.getDate()-1);}return n;}
+const getSettings=id=>sanitize(DR[id],S.settings[id]);
+const dstat=id=>S.drills[id]||(S.drills[id]={plays:0,correct:0,attempts:0,bestRate:0,surv:0,target:{}});
+function stars(id){const d=DR[id],st=S.drills[id];if(!st||!st.bestRate)return 0;const r=st.bestRate*d.par/60;return r>=1.1?3:r>=.8?2:r>=.5?1:0;}
+const starHTML=n=>`<span class="stars" aria-label="${n} of 3 stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3-n)}</span></span>`;
+const plain=h=>h.replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,' $1/$2').replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+
+/* ---------- icons ---------- */
+const ic=p=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I={
+  play:ic('<path d="M6 4l14 8-14 8z"/>'),book:ic('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'),
+  grid:ic('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+  chart:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),gear:ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>'),
+  x:ic('<path d="M18 6 6 18M6 6l12 12"/>'),pause:ic('<path d="M8 5v14M16 5v14"/>'),bulb:ic('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>'),
+  download:ic('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'),back:ic('<path d="M15 18l-6-6 6-6"/>'),
+  flame:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5.2-2.6 7.3C8.3 11.3 8 13 9 14.5c-1.8-.4-2.8-2-2.6-3.8C4.7 12.4 4 14.3 4 16a8 8 0 0 0 16 0c0-4.6-3.4-7.3-5-9.4.1 1.9-.6 3.2-1.8 3.9.4-3.2-.4-6.3-1.2-8.5z"/></svg>'};
+
+/* ---------- theme, sound, haptics ---------- */
+let themeSetByUs=false;
+function applyTheme(){const t=S.prefs.theme;if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);themeSetByUs=true;}else if(themeSetByUs){document.documentElement.removeAttribute('data-theme');themeSetByUs=false;}}
+let AC=null;
+function tone(f,dur,type='sine',vol=.1,delay=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+function sfx(k){if(!S.prefs.sound)return;if(k==='ok'){tone(740,.09);tone(1110,.12,'sine',.08,.06);}else if(k==='bad'){tone(196,.22,'triangle',.12);}else if(k==='combo'){[660,880,1320].forEach((f,i)=>tone(f,.12,'sine',.08,i*.07));}else if(k==='tick'){tone(520,.08,'sine',.07);}else if(k==='go'){tone(1040,.16,'sine',.09);}else if(k==='end'){[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.08,i*.09));}}
+function buzz(ms){if(S.prefs.haptics&&navigator.vibrate){try{navigator.vibrate(ms);}catch(e){}}}
+function toast(msg,ms=2200){$$('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);}
+
+/* ---------- install (PWA) ---------- */
+let installEvt=null;
+const inFrame=(()=>{try{return window.top!==window.self;}catch(e){return true;}})();
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(curRoute===''&&!G)renderHome();});
+window.addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open it from your home screen.');if(curRoute===''&&!G)renderHome();});
+if('serviceWorker' in navigator&&!inFrame&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+function installInfo(){
+  if(isStandalone())return null;
+  if(installEvt)return {title:'Install Calc Booster',text:'Opens full-screen from your home screen and works offline.',btn:'Install'};
+  if(inFrame)return HOSTED_URL?{title:'Get it as a phone app',text:`Open <span class="mono">${HOSTED_URL.replace(/^https?:\/\//,'')}</span> in your phone's browser, then add it to your home screen.`,link:HOSTED_URL}:null;
+  if(!/^https?:$/.test(location.protocol))return null;
+  if(isIOS)return {title:'Add to Home Screen',text:'In Safari tap the Share button, then “Add to Home Screen”.'};
+  return {title:'Add to Home Screen',text:'Open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.'};
+}
+async function doInstall(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;renderHome();}
+
+/* ---------- header ---------- */
+function refreshHeader(){const L=level(S.xp),a=xpAt(L),b=xpAt(L+1);$('#lvlNum').textContent='L'+L;$('#lvlBar').style.width=((S.xp-a)/(b-a)*100)+'%';}
+
+/* ---------- routing ---------- */
+const VIEWS=['home','learn','charts','stats','result'];
+let curRoute=null;
+function show(v){VIEWS.forEach(x=>$('#view-'+x).hidden=x!==v);const tab=v==='result'?'home':v;$$('[data-view]').forEach(b=>{const on=b.dataset.view===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo(0,0);}
+function go(h){if(G)endGame(true);route(h);try{if(location.hash.slice(1)!==h)location.hash=h;}catch(e){}}
+function route(h){if(h===undefined)h=location.hash.slice(1);curRoute=h;
+  if(h==='learn'){renderLearnIndex();show('learn');}
+  else if(h.startsWith('learn-')){renderChapter(h.slice(6));show('learn');}
+  else if(h==='charts'){renderCharts();show('charts');}
+  else if(h==='progress'){renderStats();show('stats');}
+  else{curRoute='';renderHome();show('home');}}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(G&&G.running){if(h!=='play')endGame();return;}if(h!==curRoute&&h!=='play')route(h);});
+$$('[data-view]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.view;go(v==='home'?'':v==='stats'?'progress':v);}));
+$('#gearBtn').addEventListener('click',openSettings);
+
+/* ---------- spaced repetition (Leitner boxes) ---------- */
+const INT=[0,10*60e3,60*60e3,24*3600e3,3*24*3600e3,8*24*3600e3];
+function updFact(q,ok,ms){
+  let f=S.facts[q.key];if(!f)f=S.facts[q.key]={d:q.d,p:q.p,n:0,w:0,t:0,box:0,due:0};
+  const par=DR[q.d].par*1000,now=Date.now();f.n++;f.last=now;
+  if(ok){f.t+=ms;f.slow=ms>par*1.6;f.box=f.slow?Math.min(Math.max(f.box||0,1),2):Math.min(5,(f.box||0)+1);}
+  else{f.w++;f.box=0;f.slow=false;}
+  f.due=now+INT[f.box];
+  const keys=Object.keys(S.facts);
+  if(keys.length>2500)keys.filter(k=>S.facts[k].w===0&&!S.facts[k].slow).sort((a,b)=>(S.facts[a].last||0)-(S.facts[b].last||0)).slice(0,600).forEach(k=>delete S.facts[k]);
+}
+function weakList(){
+  const now=Date.now(),arr=[];
+  for(const [key,f] of Object.entries(S.facts)){if(!DR[f.d])continue;if(!(f.w>0||f.slow))continue;if((f.box||0)>2)continue;arr.push({key,d:f.d,p:f.p,f,isDue:(f.due||0)<=now});}
+  return arr.sort((a,b)=>(b.isDue-a.isDue)||((a.f.box||0)-(b.f.box||0))||((a.f.due||0)-(b.f.due||0))).slice(0,60);
+}
+const dueCount=()=>weakList().filter(x=>x.isDue).length;
+
+/* ---------- home ---------- */
+const GROUPS=[['core','Core speed','Tables, squares, cubes, roots'],['ops','Operations & tricks','Shortcut methods'],['exam','Exam boosters','Fractions, %, quick checks'],['smart','Smart practice','Mixed rounds and weak spots']];
+function renderHome(){
+  const L=level(S.xp),a=xpAt(L),b=xpAt(L+1),td=S.days[today()]||0,goal=S.prefs.goal,st=streakDays(),due=dueCount(),inst=S.prefs.installHidden?null:installInfo();
+  let h=`<section class="card hero">
+    <div class="hero-top"><div class="lvlring" style="--p:${(S.xp-a)/(b-a)*100}"><span>${L}</span></div>
+      <div style="min-width:0"><span class="eyebrow">Level ${L} · ${S.xp.toLocaleString('en-IN')} XP</span><h1>${rank(L)}</h1><div class="sub">${(b-S.xp).toLocaleString('en-IN')} XP to level ${L+1}</div></div></div>
+    <div class="minis">
+      <div class="mini"><div class="ring" style="--p:${Math.min(100,td/goal*100)}"><span></span></div><div><div class="v">${td}<span class="muted" style="font-size:.7em">/${goal}</span></div><div class="l">${td>=goal?'goal done today':'correct today'}</div></div></div>
+      <div class="mini"><div class="flame">${I.flame}</div><div><div class="v">${st}</div><div class="l">day streak</div></div></div>
+    </div></section>
+  <div class="chips" style="margin-top:12px">
+    <button class="btn pri" data-quick="warm">${I.play} 60-s warm-up</button>
+    <button class="btn" data-quick="weak">Fix weak spots${due?` · ${due}`:''}</button>
+    <button class="btn" data-quick="tables">Tables 2–30</button>
+    <button class="btn" data-quick="squares">Squares 1–40</button></div>
+  ${inst?`<div class="card install">${I.download}<p><b>${inst.title}</b>${inst.text}</p>${inst.btn?`<button class="btn sm pri" id="instBtn">${inst.btn}</button>`:''}${inst.link?`<a class="btn sm" href="${inst.link}" target="_blank" rel="noopener">Open</a>`:''}<button class="iconbtn" id="instHide" aria-label="Hide this tip">${I.x}</button></div>`:''}`;
+  for(const [g,title,sub] of GROUPS){
+    h+=`<section class="group"><div class="group-head"><h2>${title}</h2><span>${sub}</span></div><div class="grid">`;
+    for(const d of DRILLS.filter(x=>x.group===g)){const ds=S.drills[d.id];
+      h+=`<button class="drill" data-drill="${d.id}">${d.id==='weak'&&due?`<span class="due">${due}</span>`:''}<span class="glyph">${d.glyph}</span><span style="min-width:0;display:flex;flex-direction:column;gap:3px"><span class="t">${d.name}</span><span class="d">${d.tag}</span>
+       <span class="meta">${d.delegate?(d.id==='weak'?(due?`${due} due now`:'nothing due'):''):starHTML(stars(d.id))}${!d.delegate&&ds&&ds.bestRate?`<span class="num">${Math.round(ds.bestRate)}/min</span>`:''}</span></span></button>`;}
+    h+=`</div></section>`;}
+  $('#view-home').innerHTML=h;
+  $$('#view-home [data-drill]').forEach(b=>b.addEventListener('click',()=>openSetup(b.dataset.drill)));
+  $$('#view-home [data-quick]').forEach(b=>b.addEventListener('click',()=>{const q=b.dataset.quick,o={mode:'sprint',sprint:60,style:S.prefs.style};
+    if(q==='warm')startGame('mixed',getSettings('mixed'),o);
+    else if(q==='tables')startGame('tables',sanitize(DR.tables,Object.assign({},S.settings.tables,{from:2,to:30,order:'random'})),o);
+    else if(q==='squares')startGame('squares',sanitize(DR.squares,{kind:'range',from:1,to:40}),o);
+    else startGame('weak',{},{mode:'practice',style:S.prefs.style});}));
+  const ib=$('#instBtn');if(ib)ib.addEventListener('click',doInstall);
+  const ih=$('#instHide');if(ih)ih.addEventListener('click',()=>{S.prefs.installHidden=true;save();renderHome();toast('Install tip hidden. It is still in Settings.');});
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html,onClose){const el=$('#sheet');el.innerHTML=`<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;el.hidden=false;
+  el.querySelector('.sheet-bg').addEventListener('click',e=>{if(e.target.classList.contains('sheet-bg'))closeSheet();});el._onClose=onClose;return el;}
+function closeSheet(){const el=$('#sheet');el.hidden=true;el.innerHTML='';if(el._onClose)el._onClose();el._onClose=null;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden){closeSheet();e.stopPropagation();}},true);
+function segHTML(k,opts,val,cls=''){return `<div class="seg ${cls}" data-k="${k}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(v)===String(val)?'on':''}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`;}
+const stepper=(id,k,v,min,max)=>`<div class="stepper"><button type="button" data-step="-1" aria-label="Decrease">−</button><input type="number" id="${id}" data-k="${k}" min="${min}" max="${max}" value="${v}" inputmode="numeric"><button type="button" data-step="1" aria-label="Increase">+</button></div>`;
+function wireSteppers(root,onChange){$$('.stepper',root).forEach(st=>{const inp=st.querySelector('input');
+  const commit=()=>{let v=Math.round(Number(inp.value));if(!isFinite(v))v=Number(inp.min);v=Math.min(Number(inp.max),Math.max(Number(inp.min),v));inp.value=v;onChange(inp.dataset.k,v);};
+  inp.addEventListener('change',commit);
+  st.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{inp.value=Number(inp.value||0)+Number(b.dataset.step);commit();}));});}
+
+/* ---------- setup ---------- */
+let setupState=null;
+const MODEHELP={practice:'No clock. A wrong answer opens the worked trick for that exact question.',sprint:'Answer as many as you can before time runs out. Streaks multiply XP.',survival:'Three lives. Each correct answer shrinks the clock; harder drills start with more time.',target:'A fixed set of questions against the clock. Each miss adds 5 seconds.'};
+function openSetup(id){const d=DR[id];setupState={id,s:getSettings(id),mode:id==='weak'?'practice':S.prefs.mode,sprint:S.prefs.sprint,target:S.prefs.target,style:d.mcqOnly?'mcq':S.prefs.style};renderSetup();}
+function renderSetup(){
+  const {id,s}=setupState,d=DR[id],ms=setupState;let f='';
+  for(const fl of d.fields){if(fl.show&&!fl.show(s))continue;
+    if(fl.type==='num')f+=`<label class="fld"><span>${fl.label}</span>${stepper(`f-${id}-${fl.k}`,fl.k,s[fl.k],fl.min,fl.max)}</label>`;
+    else if(fl.type==='seg')f+=`<div class="fld wide"><span>${fl.label}</span>${segHTML(fl.k,fl.opts,s[fl.k],'fseg')}</div>`;
+    else f+=`<div class="fld wide"><span>${fl.label}</span><div class="seg fmulti" data-k="${fl.k}">${fl.opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${s[fl.k].includes(v)?'on':''}" aria-pressed="${s[fl.k].includes(v)}">${l}</button>`).join('')}</div></div>`;}
+  const due=id==='weak'?weakList():null;
+  const root=openSheet(`
+    <div class="sheet-head"><span class="glyph">${d.glyph}</span><h2>${d.name}<span class="sub">${id==='weak'?(due.length?`${due.filter(x=>x.isDue).length} due now, ${due.length} weak facts in total`:'No weak facts yet. Play some rounds first.'):d.tag}</span></h2><button class="iconbtn" data-act="close" aria-label="Close">${I.x}</button></div>
+    <div class="sheet-body">
+      ${d.presets?`<div class="sheet-sec"><span class="eyebrow">Quick picks</span><div class="presets">${d.presets.map((p,i)=>`<button class="btn sm" data-preset="${i}">${p[0]}</button>`).join('')}</div></div>`:''}
+      ${f?`<div class="sheet-sec"><span class="eyebrow">Questions</span><div class="fields">${f}</div>${d.ease&&S.prefs.fadeEasy!==false&&easeDamp()>0?`<p class="muted easynote">Level ${level(S.xp)}: ${({tables:'the 10, 11, 20 and 30 tables and ×1, ×2, ×10',squares:'squares up to 10, of multiples of 10 and of 11–20',cubes:'cubes up to 10 and of multiples of 10',sqrt:'roots up to 10 and multiples of 10',cbrt:'roots up to 10 and multiples of 10',mult:'×1, ×10, ×100 and ×11'})[id]||'the easiest questions'} come up about ${Math.round(easeDamp()*100)}% less. Change this in Settings.</p>`:''}</div>`:''}
+      <div class="sheet-sec"><span class="eyebrow">Mode</span>${segHTML('mode',[['practice','Practice'],['sprint','Sprint'],['survival','Survival'],['target','Target']],ms.mode,'mseg')}
+        ${ms.mode==='sprint'?`<div style="margin-top:10px">${segHTML('sprint',[[30,'30 s'],[60,'60 s'],[120,'2 min']],ms.sprint,'mseg')}</div>`:''}
+        ${ms.mode==='target'?`<div style="margin-top:10px">${segHTML('target',[[10,'10 questions'],[20,'20'],[30,'30']],ms.target,'mseg')}</div>`:''}
+        <p class="modehelp">${MODEHELP[ms.mode]}</p></div>
+      ${d.mcqOnly?'':`<div class="sheet-sec"><span class="eyebrow">Answer by</span>${segHTML('style',[['type','Typing'],['mcq','4 options (exam style)']],ms.style,'mseg')}</div>`}
+    </div>
+    <div class="sheet-foot"><button class="btn" data-act="learn">${I.book} Tricks</button><button class="btn pri big" data-act="start">${I.play} Start</button></div>`,()=>{setupState=null;});
+  wireSteppers(root,(k,v)=>{setupState.s[k]=v;setupState.s=sanitize(d,setupState.s);});
+  $$('.fseg',root).forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setupState.s[sg.dataset.k]=b.dataset.v;keepScroll(renderSetup);}));
+  $$('.fmulti',root).forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const arr=setupState.s[sg.dataset.k],v=b.dataset.v,i=arr.indexOf(v);if(i>=0){if(arr.length>1)arr.splice(i,1);else{toast('Keep at least one selected');return;}}else arr.push(v);keepScroll(renderSetup);}));
+  $$('.mseg',root).forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k;setupState[k]=['sprint','target'].includes(k)?Number(b.dataset.v):b.dataset.v;keepScroll(renderSetup);}));
+  $$('[data-preset]',root).forEach(b=>b.addEventListener('click',()=>{Object.assign(setupState.s,d.presets[Number(b.dataset.preset)][1]);setupState.s=sanitize(d,setupState.s);keepScroll(renderSetup);toast(`Set: ${d.presets[Number(b.dataset.preset)][0]}`,1200);}));
+  root.querySelector('[data-act=close]').addEventListener('click',closeSheet);
+  root.querySelector('[data-act=learn]').addEventListener('click',()=>{const l=d.learn;closeSheet();go('learn-'+l);});
+  root.querySelector('[data-act=start]').addEventListener('click',()=>{
+    const ss=sanitize(d,setupState.s),o={mode:setupState.mode,sprint:setupState.sprint,target:setupState.target,style:setupState.style};
+    S.settings[id]=ss;Object.assign(S.prefs,{mode:o.mode,sprint:o.sprint,target:o.target});if(!d.mcqOnly)S.prefs.style=o.style;save();closeSheet();startGame(id,ss,o);});
+}
+function keepScroll(fn){const b=$('#sheet .sheet-body'),y=b?b.scrollTop:0;fn();const nb=$('#sheet .sheet-body');if(nb)nb.scrollTop=y;}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  const p=S.prefs,inst=installInfo();
+  const sw=(k,t,s)=>`<div class="row"><div class="lbl"><b>${t}</b><small>${s}</small></div><button class="switch" role="switch" data-pref="${k}" aria-checked="${!!p[k]}" aria-label="${t}"></button></div>`;
+  const root=openSheet(`<div class="sheet-head"><h2>Settings</h2><button class="iconbtn" data-act="close" aria-label="Close">${I.x}</button></div>
+   <div class="sheet-body">
+    <div class="sheet-sec">${sw('sound','Sound','Short tones for right, wrong and streaks')}${sw('haptics','Vibration','Buzz on a wrong answer (Android phones)')}${sw('fadeEasy','Fewer easy questions as you level up','Facts like ×1, ×10, the 10, 11, 20 and 30 tables, 10² and ones you have mastered show up less often at higher levels.')}${sw('instant','Instant wrong','Mark wrong as soon as you type as many digits as the answer has. Faster sprints, no Enter needed.')}</div>
+    <div class="sheet-sec"><span class="eyebrow">Keypad layout</span>${segHTML('keypad',[['calc','7 8 9 on top (calculator)'],['phone','1 2 3 on top (phone)']],p.keypad,'pseg')}</div>
+    <div class="sheet-sec"><span class="eyebrow">Theme</span>${segHTML('theme',[['system','Match device'],['light','Light'],['dark','Dark']],p.theme,'pseg')}</div>
+    <div class="sheet-sec"><span class="eyebrow">Daily goal (correct answers)</span>${segHTML('goal',[[50,'50'],[100,'100'],[150,'150'],[250,'250'],[400,'400']],p.goal,'pseg')}</div>
+    ${inst?`<div class="sheet-sec"><span class="eyebrow">Install</span><p style="margin:0 0 8px;font-size:.88rem"><b>${inst.title}.</b> ${inst.text}</p>${inst.btn?`<button class="btn pri" id="setInst">${I.download} ${inst.btn}</button>`:''}${inst.link?`<a class="btn" href="${inst.link}" target="_blank" rel="noopener">Open installable version</a>`:''}</div>`:isStandalone()?`<div class="sheet-sec"><span class="eyebrow">Install</span><p style="margin:0;font-size:.88rem">Running as an installed app.</p></div>`:''}
+    <div class="sheet-sec"><span class="eyebrow">Backup</span><p style="margin:0 0 8px;font-size:.85rem" class="muted">Progress is stored on this device only. Copy this code to keep it safe or move it to another device, then paste it there and press Restore.</p>
+      <textarea class="backup" id="bk" spellcheck="false" aria-label="Backup code"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="bkCopy">Copy</button><button class="btn sm" id="bkLoad">Restore pasted code</button><span id="resetZone"><button class="btn sm ghost" id="bkReset" style="color:var(--bad)">Reset all progress</button></span></div></div>
+   </div>`);
+  $('#bk').value=JSON.stringify(S);
+  root.querySelector('[data-act=close]').addEventListener('click',closeSheet);
+  $$('.switch',root).forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.pref;S.prefs[k]=!S.prefs[k];b.setAttribute('aria-checked',S.prefs[k]);save();if(k==='haptics'&&S.prefs.haptics)buzz(30);if(k==='sound'&&S.prefs.sound)sfx('ok');}));
+  $$('.pseg',root).forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k;S.prefs[k]=k==='goal'?Number(b.dataset.v):b.dataset.v;save();if(k==='theme')applyTheme();
+    $$('button',sg).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});if(curRoute===''&&!G)renderHome();}));
+  const si=$('#setInst');if(si)si.addEventListener('click',()=>{closeSheet();doInstall();});
+  $('#bkCopy').addEventListener('click',()=>{const t=$('#bk');t.value=JSON.stringify(S);const fb=()=>{t.focus();t.select();toast('Selected. Copy it with your device\'s copy command.');};try{navigator.clipboard.writeText(t.value).then(()=>toast('Backup copied'),fb);}catch(e){fb();}});
+  $('#bkLoad').addEventListener('click',()=>{try{const o=JSON.parse($('#bk').value);if(typeof o!=='object'||o===null||!('xp' in o))throw 0;S=merge(o);save();applyTheme();refreshHeader();closeSheet();route(curRoute||'');toast('Progress restored');}catch(e){toast('That is not a valid backup code. Paste the whole text and try again.',3200);}});
+  $('#bkReset').addEventListener('click',()=>{$('#resetZone').innerHTML='<span class="muted" style="font-size:.85rem">Erase everything?</span> <button class="btn sm" id="rsNo">Keep</button> <button class="btn sm" id="rsYes" style="color:var(--bad)">Erase</button>';
+    $('#rsNo').addEventListener('click',()=>{closeSheet();openSettings();});$('#rsYes').addEventListener('click',()=>{const pr=S.prefs;S=blank();S.prefs=pr;save();refreshHeader();closeSheet();route(curRoute||'');toast('Progress reset');});});
+}
+
+/* ---------- game ---------- */
+let G=null,raf=0,wakeLock=null;
+async function lockScreen(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){wakeLock=null;}}
+function unlockScreen(){try{wakeLock&&wakeLock.release();}catch(e){}wakeLock=null;}
+function makeQ(dId,p){const q=DR[dId].build(p);q.d=dId;q.p=p;q.ansStr=String(q.ans);return q;}
+function startGame(id,s,opts){
+  const d=DR[id];const wl=id==='weak'?weakList():null;
+  if(id==='weak'&&!wl.length){toast('No weak spots yet. Play a few rounds of any drill first.',3200);return;}
+  G={id,d,s,mode:opts.mode,style:d.mcqOnly?'mcq':(opts.style||'type'),sprint:opts.sprint||60,target:opts.target||20,st:{},wl,recent:[],
+    input:'',correct:0,wrong:0,streak:0,bestStreak:0,xp:0,lives:3,qn:0,times:[],slow:[],missed:[],running:true,locked:true,penalty:0,paused:false,lvl0:level(S.xp)};
+  S.seen[id]=1;dstat(id).plays++;save();
+  document.body.classList.add('playing');$('#play').hidden=false;
+  try{if(location.hash!=='#play')location.hash='play';}catch(e){}
+  renderPlay();lockScreen();
+  if(G.mode==='practice'){G.t0=performance.now();nextQ();loop();}else countdown(3);
+}
+function countdown(n){
+  const g=G,ov=document.createElement('div');ov.className='overlay';ov.innerHTML=`<div class="countdown" aria-live="assertive">${n}</div><p class="muted">${g.d.name} · ${MODELBL()}</p>`;$('#playcol').appendChild(ov);
+  let k=n;sfx('tick');const t=setInterval(()=>{if(G!==g||!g.running){clearInterval(t);ov.remove();return;}k--;if(k<=0){clearInterval(t);ov.remove();sfx('go');g.t0=performance.now();nextQ();loop();}else{ov.firstElementChild.textContent=k;sfx('tick');}},650);
+}
+const MODELBL=()=>({practice:'Practice',sprint:`Sprint ${G.sprint}s`,survival:'Survival',target:`Target ${G.target}`}[G.mode]);
+/* Easy facts (×1, ×10, table of 11, 20, 30, 5², …) and facts already mastered come up less as the player levels up.
+   Each candidate is skipped with probability skipP; after enough tries the last fresh candidate is used anyway,
+   so a range made only of easy facts still works. */
+const easeDamp=()=>Math.min(.85,(level(S.xp)-1)*.085);
+function skipP(q){
+  if(S.prefs.fadeEasy===false)return 0;
+  const d=DR[q.d],e=d.ease?d.ease(q.p):0,f=S.facts[q.key];
+  const m=f&&(f.box||0)>=4&&(f.due||0)>Date.now()?.4:0;
+  return 1-(1-e*easeDamp())*(1-m);
+}
+function genQ(){
+  const g=G,d=g.d,seq=g.s.order==='seq';let q=null,fresh=null,last=null;
+  for(let i=0;i<24;i++){
+    let cand,forced=false;
+    if(d.delegate){const r=d.gen(g.s,g.st,getSettings,g.wl);if(!r)return null;cand=makeQ(r.d,r.p);forced=g.id==='weak';}
+    else{let p=null;
+      if(d.fits&&!seq&&Math.random()<.2){const w=weakList().filter(x=>x.isDue&&x.d===g.id&&d.fits(x.p,g.s)&&!g.recent.includes(x.key));if(w.length){p=pick(w.slice(0,6)).p;forced=true;}}
+      cand=makeQ(g.id,p||d.gen(g.s,g.st));}
+    last=cand;
+    if(seq){q=cand;break;}
+    if(g.recent.includes(cand.key))continue;
+    fresh=fresh||cand;
+    if(forced||Math.random()>=skipP(cand)){q=cand;break;}}
+  q=q||fresh||last;
+  g.recent.push(q.key);if(g.recent.length>8)g.recent.shift();return q;
+}
+function qLimitFor(q){const par=DR[q.d].par*1000,base=Math.min(30000,Math.max(5000,par*3.2));return Math.max(par*.9,1800,base*Math.pow(.96,G.correct));}
+function nextQ(){
+  const g=G;if(!g||!g.running)return;
+  if(g.mode==='target'&&g.qn>=g.target){endGame();return;}
+  g.q=genQ();if(!g.q){endGame();return;}
+  g.qn++;g.input='';g.locked=false;g.revealed=false;g.qStart=performance.now();
+  if(g.mode==='survival')g.qLimit=qLimitFor(g.q);
+  g.choices=g.style==='mcq'?(g.q.choices?g.q.choices():distract(g.q.ansStr)):null;
+  drawQ();
+}
+function keypadKeys(){const top=S.prefs.keypad==='phone'?[['1','2','3'],['4','5','6'],['7','8','9']]:[['7','8','9'],['4','5','6'],['1','2','3']];return [...top[0],'⌫',...top[1],'.',...top[2],'/'];}
+function renderPlay(){
+  const g=G,timed=g.mode!=='practice';
+  $('#play').innerHTML=`<div class="playcol" id="playcol">
+   <div class="hud"><button class="iconbtn" id="quitBtn" aria-label="End round">${I.x}</button><span class="title">${g.d.name} · ${MODELBL()}</span>
+    ${timed?`<button class="iconbtn" id="pauseBtn" aria-label="Pause">${I.pause}</button>`:`<button class="iconbtn" id="hintBtn" aria-label="Show the trick">${I.bulb}</button>`}</div>
+   <div class="substats"><span class="pill" id="hTime">–</span><span class="pill" id="hScore">✓ 0</span><span class="pill combo" id="hCombo" hidden></span>${g.mode==='survival'?'<span class="pill lives" id="hLives"></span>':''}</div>
+   ${timed?'<div class="tbar" id="tbar"><i></i></div>':''}
+   <div class="board" id="board" aria-live="polite"><div class="qlabel" id="qlabel"></div><div class="question" id="qtext"></div><div id="ansArea"></div><div class="feedback" id="fb"></div></div>
+   <div id="pad"></div>
+   <p class="kbdhint">${g.style==='mcq'?'Keys 1–4 pick an option':'Type with your keyboard · Enter submits'}${timed?' · P pauses':' · H shows the trick'} · Esc ends</p></div>`;
+  $('#quitBtn').addEventListener('click',()=>endGame());
+  const pb=$('#pauseBtn');if(pb)pb.addEventListener('click',()=>pauseGame(true));
+  const hb=$('#hintBtn');if(hb)hb.addEventListener('click',reveal);
+  const pad=$('#pad');
+  if(g.style==='mcq'){pad.innerHTML='<div class="mcq" id="mcq"></div>';}
+  else{pad.innerHTML=`<div class="keypad">${keypadKeys().map(k=>`<button type="button" data-k="${k}" class="${'⌫./'.includes(k)?'fn':''}" aria-label="${k==='⌫'?'Backspace':k}">${k}</button>`).join('')}<button type="button" data-k="0" class="wide2">0</button><button type="button" data-k="Enter" class="wide2 enter">Enter</button></div>`;}
+  const act=e=>{const b=e.target.closest('button');if(!b||b.disabled)return null;return b;};
+  pad.addEventListener('pointerdown',e=>{const b=act(e);if(!b)return;e.preventDefault();b.classList.add('down');setTimeout(()=>b.classList.remove('down'),90);press(b);});
+  pad.addEventListener('click',e=>{if(e.detail!==0)return;const b=act(e);if(b)press(b);});
+}
+function press(b){if(b.dataset.c!==undefined)choose(Number(b.dataset.c));else{const k=b.dataset.k;key(k==='⌫'?'Backspace':k);}}
+function drawQ(){
+  const g=G,q=g.q;
+  $('#qlabel').textContent=q.label||(g.d.delegate?DR[q.d].name:'');
+  $('#qtext').innerHTML=q.text;
+  $('#fb').textContent='';$('#fb').className='feedback';
+  const ex=$('#exsheet');if(ex)ex.remove();
+  if(g.style==='mcq'){$('#ansArea').innerHTML='';$('#mcq').innerHTML=g.choices.map((c,i)=>`<button type="button" data-c="${i}"><span class="k">${i+1}</span><span>${c}</span></button>`).join('');}
+  else{$('#ansArea').innerHTML=`<div class="answer" id="ans"><span id="ansTxt"></span><span class="caret"></span></div>`;const sl=$('#pad [data-k="/"]');if(sl)sl.disabled=!q.needsSlash;}
+  const hb=$('#hintBtn');if(hb)hb.disabled=false;
+  updHUD();
+}
+function updHUD(){
+  const g=G;if(!g)return;
+  $('#hScore').textContent=`✓ ${g.correct}${g.wrong?`  ✗ ${g.wrong}`:''}`;
+  const c=$('#hCombo'),mult=comboMult(g.streak);c.hidden=g.streak<3;c.textContent=`${g.streak} streak${mult>1?` ×${mult}`:''}`;
+  if(g.mode==='survival')$('#hLives').textContent='♥'.repeat(g.lives)+'♡'.repeat(3-g.lives);
+}
+const comboMult=s=>1+Math.min(Math.floor(s/5),4)*.5;
+const fmtTime=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${pad(s%60,2)}`;};
+function loop(){
+  cancelAnimationFrame(raf);
+  const tick=()=>{const g=G;if(!g||!g.running)return;if(g.paused){raf=requestAnimationFrame(tick);return;}
+    const now=performance.now(),el=now-g.t0,tb=$('#tbar');
+    if(g.mode==='sprint'){const left=Math.max(0,g.sprint*1000-el);$('#hTime').textContent=`${Math.ceil(left/1000)}s`;tb.firstElementChild.style.width=(left/(g.sprint*1000)*100)+'%';tb.classList.toggle('low',left<10000);if(left<=0){endGame();return;}}
+    else if(g.mode==='survival'){const left=Math.max(0,g.qLimit-(now-g.qStart));$('#hTime').textContent=`${(left/1000).toFixed(1)}s`;if(!g.locked){tb.firstElementChild.style.width=(left/g.qLimit*100)+'%';tb.classList.toggle('low',left<g.qLimit*.3);}if(left<=0&&!g.locked)answer(false,true);}
+    else if(g.mode==='target'){tb.firstElementChild.style.width=(Math.min(g.qn-1,g.target)/g.target*100)+'%';$('#hTime').textContent=`${((el+g.penalty)/1000).toFixed(1)}s · ${Math.min(g.qn,g.target)}/${g.target}`;}
+    else $('#hTime').textContent=`${fmtTime(el)} · Q${g.qn}`;
+    raf=requestAnimationFrame(tick);};
+  raf=requestAnimationFrame(tick);
+}
+function pauseGame(manual){
+  const g=G;if(!g||!g.running||g.paused||g.mode==='practice'||!g.t0)return;
+  g.paused=true;g.pausedAt=performance.now();unlockScreen();
+  const ov=document.createElement('div');ov.className='overlay';ov.id='pauseOv';
+  ov.innerHTML=`<h2>Paused</h2><p class="muted">${manual?'Take a breath.':'The clock stopped while you were away.'} Your question is hidden until you resume.</p><div class="btns"><button class="btn" id="pvEnd">End round</button><button class="btn pri" id="pvGo">${I.play} Resume</button></div>`;
+  $('#playcol').appendChild(ov);$('#pvGo').addEventListener('click',resumeGame);$('#pvEnd').addEventListener('click',()=>endGame());$('#pvGo').focus({preventScroll:true});
+}
+function resumeGame(){const g=G;if(!g||!g.paused)return;const d=performance.now()-g.pausedAt;g.t0+=d;g.qStart+=d;g.paused=false;const ov=$('#pauseOv');if(ov)ov.remove();lockScreen();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame(false);else if(G&&G.running&&!G.paused)lockScreen();});
+function isRight(q,str){
+  if(q.check)return q.check(str);
+  if(q.approx){const v=Number(str);return str!==''&&isFinite(v)&&Math.abs(v-q.approx.v)<=q.approx.tol+1e-9;}
+  if(typeof q.ans==='string'&&isNaN(Number(q.ans)))return str.trim().toLowerCase()===q.ans.toLowerCase();
+  const v=Number(str);return str!==''&&isFinite(v)&&Math.abs(v-Number(q.ans))<1e-9;
+}
+function reducedEq(a,b){const [x,y]=a.split('/').map(Number),[u,v]=b.split('/').map(Number);return y>0&&x*v===y*u&&gcd(x,y)===1;}
+function key(k){
+  const g=G;if(!g||!g.running||g.paused)return;
+  if(g.locked){if(k==='Enter'&&g.mode==='practice'&&$('#exsheet'))nextQ();return;}
+  if(g.style==='mcq'){if(/^[1-4]$/.test(k)&&Number(k)<=g.choices.length)choose(Number(k)-1);return;}
+  if(k==='Backspace')g.input=g.input.slice(0,-1);
+  else if(k==='Enter'){if(g.input!=='')answer(isRight(g.q,g.input));return;}
+  else if(/^[0-9]$/.test(k)||k==='.'||(k==='/'&&g.q.needsSlash)){if(k==='.'&&g.input.includes('.'))return;if(g.input.length<14)g.input+=k;}
+  else return;
+  $('#ansTxt').textContent=g.input;
+  const q=g.q,inp=g.input;
+  if(q.check){if(inp.includes('/')&&/\/\d+$/.test(inp)&&q.check(inp)&&reducedEq(inp,q.ansStr))answer(true);return;}
+  if(q.approx){if(inp.includes('.')&&inp.split('.')[1].length>=q.approx.dec){if(isRight(q,inp))answer(true);else if(S.prefs.instant)answer(false);}return;}
+  if(isRight(q,inp))answer(true);
+  else if(S.prefs.instant&&inp.length>=q.ansStr.length&&!q.ansStr.startsWith(inp))answer(false);
+}
+function choose(i){
+  const g=G;if(!g||g.locked||g.paused)return;const c=g.choices[i],ok=c===g.q.ansStr||isRight(g.q,c);
+  const btns=$$('#mcq button');btns[i].classList.add(ok?'ok':'bad');
+  if(!ok){const ri=g.choices.findIndex(x=>x===g.q.ansStr||isRight(g.q,x));if(ri>=0)btns[ri].classList.add('ok');}
+  g.input=c;answer(ok);
+}
+function answer(ok,timeout=false){
+  const g=G,q=g.q,ms=performance.now()-g.qStart;g.locked=true;
+  if(g.revealed)ok=false;
+  const ds=dstat(q.d);ds.attempts++;S.attempts++;
+  updFact(q,ok,ms);
+  const ansEl=$('#ans');
+  if(ok){
+    g.correct++;g.streak++;g.bestStreak=Math.max(g.bestStreak,g.streak);g.times.push(ms);ds.correct++;S.correct++;S.days[today()]=(S.days[today()]||0)+1;
+    const par=DR[q.d].par*1000;if(ms>par*1.6)g.slow.push({q,ms});
+    if(q.d==='tables'){const {a,b}=q.p;if(a>=2&&a<=30&&b>=1&&b<=10)S.sets.t[`${a}x${b}`]=1;}
+    if(q.d==='squares'&&q.p.n<=40)S.sets.sq[q.p.n]=1;
+    const bonus=ms<par/2?10:ms<par?5:0,xp=Math.round((10+bonus)*comboMult(g.streak-1));g.xp+=xp;S.xp+=xp;
+    if(ansEl)ansEl.classList.add('ok');
+    $('#fb').className='feedback ok';$('#fb').textContent=bonus===10?'Lightning fast':bonus?'Quick':'Correct';
+    const f=document.createElement('div');f.className='xpfloat';f.textContent=`+${xp} XP`;$('#board').appendChild(f);setTimeout(()=>f.remove(),800);
+    if(g.streak%5===0)sfx('combo');else sfx('ok');
+    checkLevel();updHUD();refreshHeader();save();
+    setTimeout(()=>{if(G===g&&g.running)nextQ();},g.style==='mcq'?300:160);
+  }else{
+    g.wrong++;g.streak=0;g.missed.push({q,you:timeout?'time up':g.revealed?'looked at the trick':g.input||'—'});
+    if(g.mode==='survival')g.lives--;
+    if(g.mode==='target')g.penalty+=5000;
+    if(ansEl)ansEl.classList.add('bad');
+    $('#fb').className='feedback bad';$('#fb').innerHTML=`${timeout?'Time up · ':''}Answer: <span class="mono">${q.ansStr}</span>`;
+    sfx('bad');buzz(60);updHUD();save();
+    if(g.mode==='practice'){showExplain(q,timeout?'time up':g.revealed?null:(g.input||'—'));const hb=$('#hintBtn');if(hb)hb.disabled=true;}
+    else{const dead=g.mode==='survival'&&g.lives<=0;setTimeout(()=>{if(G===g&&g.running){if(dead)endGame();else nextQ();}},dead?900:1100);}
+  }
+}
+function reveal(){const g=G;if(!g||g.locked||g.paused)return;g.revealed=true;answer(false);}
+function methodsHTML(ms,openFirst=true){return ms.map((m,i)=>`<details class="method" ${i===0&&openFirst?'open':''}><summary><span class="tag">${i===0?'Method':'Or'}</span><span class="nm">${m.t}</span></summary><ol>${m.s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('');}
+function showExplain(q,you){
+  const old=$('#exsheet');if(old)old.remove();
+  const el=document.createElement('div');el.className='exsheet';el.id='exsheet';el.setAttribute('role','dialog');el.setAttribute('aria-label','How to solve it');
+  el.innerHTML=`<div class="exhead"><div class="q">${q.text.replace(/<span class="blank">\?<\/span>/,'?').replace(/<span class="sm">(.*?)<\/span>/,'$1 ')} = ${q.ansStr}${you?`<small>you: ${you}</small>`:''}</div><button class="btn pri" id="nextBtn">Next</button></div>
+   <div class="exbody">${methodsHTML(q.explain())}<button class="btn sm ghost" id="exLearn" style="margin-top:8px">${I.book} Read the full chapter</button></div>`;
+  $('#playcol').appendChild(el);
+  $('#nextBtn').addEventListener('click',()=>{if(G&&G.locked)nextQ();});
+  $('#exLearn').addEventListener('click',()=>go('learn-'+DR[q.d].learn));
+  $('#nextBtn').focus({preventScroll:true});
+}
+function checkLevel(){const L=level(S.xp);if(L>(G.lvlShown||G.lvl0)){G.lvlShown=L;toast(`Level ${L}: ${rank(L)}`);sfx('end');}}
+document.addEventListener('keydown',e=>{
+  if(!G||!G.running||!$('#sheet').hidden)return;
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Escape'){e.preventDefault();endGame();return;}
+  if(G.paused){if(e.key==='Enter'||e.key===' '||e.key==='p'||e.key==='P'){e.preventDefault();resumeGame();}return;}
+  if((e.key==='p'||e.key==='P')&&G.mode!=='practice'){pauseGame(true);return;}
+  if((e.key==='h'||e.key==='H')&&G.mode==='practice'){reveal();return;}
+  if(e.key==='Enter'||e.key==='Backspace'||/^[0-9./]$/.test(e.key)){e.preventDefault();key(e.key);}
+});
+
+/* ---------- end + results ---------- */
+const BADGES=[
+ ['first','First blood','Your first correct answer',(s)=>s.correct>=1],
+ ['c100','Century','100 correct answers',(s)=>s.correct>=100],
+ ['c1k','Thousand club','1,000 correct answers',(s)=>s.correct>=1000],
+ ['c5k','Five thousand','5,000 correct answers',(s)=>s.correct>=5000],
+ ['combo10','On fire','10 in a row',(s,g)=>g&&g.bestStreak>=10],
+ ['combo25','Unstoppable','25 in a row',(s,g)=>g&&g.bestStreak>=25],
+ ['combo50','Machine','50 in a row',(s,g)=>g&&g.bestStreak>=50],
+ ['sprint20','Sprinter','20+ in a 60-s sprint',(s,g)=>g&&g.mode==='sprint'&&g.sprint===60&&g.correct>=20],
+ ['sprint35','Lightning','35+ in a 60-s sprint',(s,g)=>g&&g.mode==='sprint'&&g.sprint===60&&g.correct>=35],
+ ['surv20','Survivor','20+ in Survival',(s,g)=>g&&g.mode==='survival'&&g.correct>=20],
+ ['perfect','Clean sheet','Target round, no misses',(s,g)=>g&&g.mode==='target'&&g.qn>=g.target&&g.wrong===0&&g.correct>=g.target],
+ ['speed','Speedster','Under 2 s average, 15+ answers',(s,g)=>g&&g.times.length>=15&&g.times.reduce((a,b)=>a+b,0)/g.times.length<2000],
+ ['tables','Table master','Every fact 2–30 × 1–10',(s)=>Object.keys(s.sets.t).length>=290],
+ ['squares','Square master','Every square 1–40',(s)=>Object.keys(s.sets.sq).length>=40],
+ ['explorer','Explorer','Play 10 different drills',(s)=>Object.keys(s.seen).length>=10],
+ ['week','Seven-day streak','7 days in a row',()=>streakDays()>=7],
+ ['reader','Trick collector','Open 8 trick chapters',(s)=>Object.keys(s.read).length>=8],
+ ['level10','Tier-2 ready','Reach level 10',(s)=>level(s.xp)>=10]];
+function checkBadges(g){const got=[];for(const [id,name,,fn] of BADGES){if(!S.badges[id]&&fn(S,g)){S.badges[id]=today();got.push(name);}}return got;}
+function endGame(silent=false){
+  const g=G;if(!g)return;g.running=false;cancelAnimationFrame(raf);unlockScreen();
+  document.body.classList.remove('playing');$('#play').hidden=true;$('#play').innerHTML='';G=null;
+  const el=(g.t0?performance.now()-g.t0:0)-(g.paused?performance.now()-g.pausedAt:0),ds=dstat(g.id),best=[];
+  if(g.mode==='sprint'&&g.correct>0&&el>=g.sprint*1000-50){const rate=g.correct/(g.sprint/60);if(rate>ds.bestRate){if(ds.bestRate)best.push('pace');ds.bestRate=rate;}}
+  if(g.mode==='survival'&&g.correct>ds.surv){if(ds.surv)best.push('survival');ds.surv=g.correct;}
+  let net=null;if(g.mode==='target'&&g.correct+g.wrong>=g.target){net=el+g.penalty;const k=String(g.target);if(!ds.target[k]||net<ds.target[k]){if(ds.target[k])best.push('time');ds.target[k]=net;}}
+  const badges=checkBadges(g);save();refreshHeader();
+  try{if(location.hash==='#play')history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(silent||g.correct+g.wrong===0){route(curRoute||'');return;}
+  sfx('end');renderResult(g,el,net,best,badges);show('result');
+}
+function renderResult(g,el,net,best,badges){
+  const tot=g.correct+g.wrong,acc=tot?Math.round(g.correct/tot*100):0,avg=g.times.length?(g.times.reduce((a,b)=>a+b,0)/g.times.length/1000).toFixed(1):'—';
+  const verdict=tot<5?'Short round. Play a full one to see your pace.':acc>=95&&g.correct>=10?'Exam-ready pace on this set.':acc>=80?'Solid. Now push the speed.':g.mode==='practice'?'Accuracy first. Read the trick for each miss below.':'Accuracy first. Try Practice mode on this drill.';
+  const sprintFull=g.mode==='sprint'&&el>=g.sprint*1000-50;
+  const slow=g.slow.sort((a,b)=>b.ms-a.ms).slice(0,5);
+  const item=(q,right,sub)=>`<details class="qitem"><summary><span class="qq">${plain(q.text)}</span><span class="qa">${right}</span><span class="qy">${sub}</span></summary><div class="inner">${methodsHTML(q.explain())}</div></details>`;
+  $('#view-result').innerHTML=`
+   <div class="res-head"><div><span class="eyebrow">${g.d.name} · ${{practice:'Practice',sprint:`${g.sprint}-s sprint${sprintFull?'':' (ended early)'}`,survival:'Survival',target:`Target ${g.target}`}[g.mode]}</span><h1>${verdict}</h1></div></div>
+   <div class="tiles">
+    <div class="card tile hl"><div class="v">${g.correct}${best.length?'<span class="newbest">NEW BEST</span>':''}</div><div class="l">correct${sprintFull?` · ${Math.round(g.correct/(g.sprint/60))}/min`:''}</div></div>
+    <div class="card tile"><div class="v">${acc}%</div><div class="l">accuracy · ${g.wrong} missed</div></div>
+    <div class="card tile"><div class="v">${net!==null?(net/1000).toFixed(1)+'s':avg+'s'}</div><div class="l">${net!==null?'time incl. penalties':'avg per correct'}</div></div>
+    <div class="card tile"><div class="v">+${g.xp}</div><div class="l">XP · best streak ${g.bestStreak}</div></div></div>
+   ${badges.length?`<div class="badgerow">${badges.map(b=>`<div class="bdg got"><span class="m">★</span><span><b>Badge unlocked</b><small>${b}</small></span></div>`).join('')}</div>`:''}
+   <div class="res-actions"><button class="btn pri big" id="rAgain">${I.play} Play again</button><button class="btn" id="rSet">Change settings</button><button class="btn" id="rHome">All drills</button></div>
+   ${g.missed.length?`<section class="listsec"><h2>Your misses</h2><p class="muted" style="margin:0;font-size:.85rem">Tap one for the worked trick. They come back in Weak spots.</p>${g.missed.slice(0,30).map(m=>item(m.q,m.q.ansStr,`you: ${m.you}`)).join('')}</section>`:''}
+   ${slow.length?`<section class="listsec"><h2>Slowest correct answers</h2><p class="muted" style="margin:0;font-size:.85rem">Right, but slower than the target pace. These also come back in Weak spots.</p>${slow.map(s=>item(s.q,s.q.ansStr,`${(s.ms/1000).toFixed(1)} s (target ${DR[s.q.d].par} s)`)).join('')}</section>`:''}`;
+  const last={id:g.id,s:g.s,opts:{mode:g.mode,sprint:g.sprint,target:g.target,style:g.style}};
+  $('#rAgain').addEventListener('click',()=>startGame(last.id,last.s,last.opts));
+  $('#rSet').addEventListener('click',()=>openSetup(last.id));
+  $('#rHome').addEventListener('click',()=>go(''));
+}
+
+/* ---------- tricks ---------- */
+function genBlock(kind){
+  if(kind==='cubetable'){let out='';for(const [a,b] of [[1,10],[11,20]]){let r1='<tr><th>n</th>',r2='<tr><th>n³</th>';for(let i=a;i<=b;i++){r1+=`<td>${i}</td>`;r2+=`<td>${i**3}</td>`;}out+=`<div class="tablewrap"><table class="t">${r1}</tr>${r2}</tr></table></div>`;}return out;}
+  if(kind==='fractable'){let rows='';for(let n=1;n<=30;n++){const p=pctMixed(1,n);rows+=`<tr><td>1/${n}</td><td>${p.html}%</td><td>${(100/n).toFixed(2)}%</td></tr>`;}return `<div class="tablewrap"><table class="t"><tr><th>Fraction</th><th>Exact</th><th>Decimal</th></tr>${rows}</table></div>`;}
+  return '';
+}
+function renderLearnIndex(){
+  $('#view-learn').innerHTML=`<div class="pagehead"><h1>Tricks</h1><p>${LEARN.length} short chapters. Each method has a worked example and a drill to practise it.</p></div>
+   <div class="chlist">${LEARN.map(c=>`<button class="chcard" data-l="${c.id}"><span class="n">${c.i}</span><span class="tt"><b>${c.title}</b><small>${c.blurb} · ${c.m.length} ${c.m.length===1?'card':'cards'}</small>${S.read[c.id]?'<span class="read">✓ read</span>':''}</span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><path d="m9 18 6-6-6-6"/></svg></button>`).join('')}</div>`;
+  $$('#view-learn [data-l]').forEach(b=>b.addEventListener('click',()=>go('learn-'+b.dataset.l)));
+}
+function renderChapter(id){
+  const c=LEARN.find(x=>x.id===id);if(!c){renderLearnIndex();return;}
+  S.read[c.id]=1;save();
+  const idx=LEARN.indexOf(c),pv=LEARN[idx-1],nx=LEARN[idx+1];
+  const body=m=>(m.r?`<div class="rule">${m.r}</div>`:'')+(m.b?m.b.replace(/<div data-gen="(\w+)"><\/div>/g,(x,k)=>genBlock(k)):'')+(m.ex||[]).map(e=>`<div class="worked"><div class="wq">${e[0]}</div><ol>${e.slice(1).map(s=>`<li>${s}</li>`).join('')}</ol></div>`).join('')+(m.note?`<p class="note">${m.note}</p>`:'');
+  $('#view-learn').innerHTML=`<article class="chapter"><button class="back" id="lBack">${I.back} All tricks</button>
+   <span class="eyebrow" style="display:block;margin-top:6px">Chapter ${c.i} · ${c.m.length} ${c.m.length===1?'card':'cards'}</span><h1>${c.title}</h1><p class="intro">${c.intro}</p>
+   ${c.m.map((m,i)=>`<details class="card mcard" ${i===0?'open':''}><summary><span class="n">${i+1}</span><b>${m.n}</b></summary><div class="mb">${body(m)}</div></details>`).join('')}
+   <div class="chfoot"><button class="btn pri block big" data-practice="${c.drill}">${I.play} Practise: ${DR[c.drill].name}</button>
+    <div class="pn">${pv?`<button class="btn" data-l="${pv.id}">← ${pv.title}</button>`:'<span></span>'}${nx?`<button class="btn" data-l="${nx.id}">${nx.title} →</button>`:''}</div></div></article>`;
+  $('#lBack').addEventListener('click',()=>go('learn'));
+  $$('#view-learn [data-l]').forEach(b=>b.addEventListener('click',()=>go('learn-'+b.dataset.l)));
+  $$('#view-learn [data-practice]').forEach(b=>b.addEventListener('click',()=>openSetup(b.dataset.practice)));
+}
+
+/* ---------- charts ---------- */
+let CH={tab:'tables',view:'one',n:12,from:2,to:30,upto:10,sqTo:50,hide:false};
+try{Object.assign(CH,JSON.parse(localStorage.getItem(STORE+'-charts')||'{}'));}catch(e){}
+function renderCharts(){
+  const tabs=[['tables','Tables'],['squares','Squares'],['cubes','Cubes'],['fractions','Fractions %'],['powers','Powers'],['roots','Roots']];
+  const av=v=>`<span class="ansv">${v}</span>`;let body='',ctrl='';
+  if(CH.tab==='tables'){
+    ctrl=`<div class="fld"><span>View</span>${segHTML('view',[['one','One table'],['all','A range']],CH.view,'cseg')}</div><div class="fld"><span>Multiply up to</span>${segHTML('upto',[[10,'10'],[20,'20']],CH.upto,'cseg')}</div>`;
+    if(CH.view==='one'){body=`<div class="picker"><button id="tPrev" aria-label="Previous table">−</button><div class="cur"><small>table of</small>${CH.n}</div><button id="tNext" aria-label="Next table">+</button></div>
+      <div class="card tlist">${Array.from({length:CH.upto},(_,j)=>`<div class="r"><span>${CH.n} × ${j+1}</span>${av(CH.n*(j+1))}</div>`).join('')}</div>`;}
+    else{ctrl+=`<label class="fld"><span>From</span>${stepper('ch-from','from',CH.from,1,9999)}</label><label class="fld"><span>To</span>${stepper('ch-to','to',CH.to,1,9999)}</label>`;
+      const lo=Math.min(CH.from,CH.to),hi=Math.min(Math.max(CH.from,CH.to),lo+99);
+      body=`<div class="tgrid">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(n=>`<div class="card tcard"><h4>${n}</h4>${Array.from({length:CH.upto},(_,j)=>`<div class="rr"><span>× ${j+1}</span>${av(n*(j+1))}</div>`).join('')}</div>`).join('')}</div>${hi-lo>=99?'<p class="muted">Showing 100 tables at a time.</p>':''}`;}}
+  else if(CH.tab==='squares'){ctrl=`<div class="fld"><span>Up to</span>${segHTML('sqTo',[[30,'30'],[50,'50'],[100,'100']],CH.sqTo,'cseg')}</div>`;
+    body=`<div class="vgrid">${Array.from({length:CH.sqTo},(_,i)=>i+1).map(n=>`<div class="card vcell"><span class="k">${n}²</span><span class="v">${av(n*n)}</span></div>`).join('')}</div>`;}
+  else if(CH.tab==='cubes')body=`<div class="vgrid">${Array.from({length:30},(_,i)=>i+1).map(n=>`<div class="card vcell"><span class="k">${n}³</span><span class="v">${av(n**3)}</span></div>`).join('')}</div>`;
+  else if(CH.tab==='fractions')body=`<div class="vgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${Array.from({length:30},(_,i)=>i+1).map(n=>`<div class="card vcell"><span class="k">1/${n}</span><span class="v">${av(pctMixed(1,n).html+'%')}</span></div>`).join('')}</div>`;
+  else if(CH.tab==='powers'){const rows=[[2,12],[3,8],[4,6],[5,6],[6,5],[7,5],[8,4],[9,4],[11,4],[12,3],[13,3],[15,3]];
+    body=`<div class="tgrid">${rows.map(([b,m])=>`<div class="card tcard"><h4>Powers of ${b}</h4>${Array.from({length:m},(_,j)=>`<div class="rr"><span>${b}<sup>${j+1}</sup></span>${av(b**(j+1))}</div>`).join('')}</div>`).join('')}</div>`;}
+  else body=`<div class="vgrid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${Array.from({length:19},(_,i)=>i+2).filter(n=>!Number.isInteger(Math.sqrt(n))).map(n=>`<div class="card vcell"><span class="k">√${n}</span><span class="v">${av(Math.sqrt(n).toFixed(3))}</span></div>`).join('')}${[2,3,4,5,6,7,9,10].map(n=>`<div class="card vcell"><span class="k">∛${n}</span><span class="v">${av(Math.cbrt(n).toFixed(3))}</span></div>`).join('')}</div>`;
+  $('#view-charts').innerHTML=`<div class="pagehead"><h1>Charts</h1><p>Revise the facts. Turn on self-test to blur answers, then tap one to check.</p></div>
+   <div class="chips">${tabs.map(([v,l])=>`<button class="btn sm ${CH.tab===v?'pri':''}" data-tab="${v}">${l}</button>`).join('')}</div>
+   <div class="ctrl">${ctrl}<div class="fld"><span>Self-test</span>${segHTML('hide',[['0','Show'],['1','Hide answers']],CH.hide?'1':'0','cseg')}</div></div>
+   <div class="${CH.hide?'hideans':''}" id="chartBody">${body}</div>`;
+  const persist=()=>{try{localStorage.setItem(STORE+'-charts',JSON.stringify(CH));}catch(e){}};
+  const re=()=>{persist();const y=window.scrollY;renderCharts();window.scrollTo(0,y);};
+  $$('#view-charts [data-tab]').forEach(b=>b.addEventListener('click',()=>{CH.tab=b.dataset.tab;re();}));
+  $$('#view-charts .cseg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k,v=b.dataset.v;CH[k]=k==='hide'?v==='1':k==='view'?v:Number(v);re();}));
+  wireSteppers($('#view-charts'),(k,v)=>{CH[k]=v;re();});
+  const tp=$('#tPrev'),tn=$('#tNext');if(tp){tp.addEventListener('click',()=>{CH.n=Math.max(1,CH.n-1);re();});tn.addEventListener('click',()=>{CH.n=CH.n+1;re();});}
+  $('#chartBody').addEventListener('click',e=>{const a=e.target.closest('.ansv');if(a)a.classList.toggle('peek');});
+}
+
+/* ---------- progress ---------- */
+function renderStats(){
+  const acc=S.attempts?Math.round(S.correct/S.attempts*100):0,wl=weakList(),due=wl.filter(x=>x.isDue).length;
+  const last14=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);last14.push([dkey(d),S.days[dkey(d)]||0,d]);}
+  const mx=Math.max(S.prefs.goal,...last14.map(x=>x[1])),gy=120-S.prefs.goal/mx*100,F='font-family="JetBrains Mono, monospace"';
+  const bars=`<svg viewBox="0 0 560 150" role="img" aria-label="Correct answers per day over the last 14 days" style="width:100%;min-width:320px;display:block">
+    <line x1="34" x2="556" y1="${gy}" y2="${gy}" stroke="var(--gold)" stroke-dasharray="4 4"/><text x="0" y="${gy+4}" font-size="11" fill="var(--muted)" ${F}>${S.prefs.goal}</text>
+    ${last14.map(([k,v,d],i)=>{const h=v/mx*100,x=38+i*37;return `<rect x="${x}" y="${120-h}" width="26" height="${Math.max(h,1.5)}" rx="4" fill="${v>=S.prefs.goal?'var(--ok)':'var(--accent)'}" opacity="${v?1:.25}"><title>${k}: ${v} correct</title></rect><text x="${x+13}" y="140" text-anchor="middle" font-size="11" fill="var(--muted)" ${F}>${d.getDate()}</text>${v?`<text x="${x+13}" y="${114-h}" text-anchor="middle" font-size="11" fill="var(--ink)" ${F}>${v}</text>`:''}`;}).join('')}
+    <line x1="34" x2="556" y1="120" y2="120" stroke="var(--line)"/></svg>`;
+  const played=DRILLS.filter(d=>S.drills[d.id]&&S.drills[d.id].attempts);
+  $('#view-stats').innerHTML=`<div class="pagehead"><h1>Progress</h1></div>
+   <div class="tiles">
+    <div class="card tile hl"><div class="v">L${level(S.xp)}</div><div class="l">${rank(level(S.xp))}</div></div>
+    <div class="card tile"><div class="v">${S.correct.toLocaleString('en-IN')}</div><div class="l">correct answers</div></div>
+    <div class="card tile"><div class="v">${acc}%</div><div class="l">lifetime accuracy</div></div>
+    <div class="card tile"><div class="v">${streakDays()}</div><div class="l">day streak</div></div></div>
+   <section class="card section"><h2>Last 14 days <small>dashed line = daily goal</small></h2><div class="chartbox">${bars}</div></section>
+   <section class="card section"><h2>Weak spots <small>${due} due · ${wl.length} total</small></h2>${wl.length?`<div class="weak">${wl.slice(0,24).map(w=>{let t;try{t=plain(makeQ(w.d,w.p).text);}catch(e){return '';}return `<span title="missed ${w.f.w} of ${w.f.n}">${t}</span>`;}).join('')}</div><button class="btn pri block" id="goWeak" style="margin-top:12px">${I.play} Practise weak spots</button>`:'<p class="muted" style="margin:0">Nothing yet. Facts you miss, look up or answer slowly collect here.</p>'}</section>
+   <section class="card section"><h2>Drills <small>${played.length} played</small></h2>${played.length?`<div class="dlist">${played.map(d=>{const s=S.drills[d.id];return `<div class="ditem"><span class="glyph">${d.glyph}</span><div class="tt"><b>${d.name}</b><small>${s.plays} round${s.plays===1?'':'s'} · ${Math.round(s.correct/s.attempts*100)}% right</small>${d.delegate?'':`<div>${starHTML(stars(d.id))}</div>`}</div><div class="rt"><b>${s.bestRate?Math.round(s.bestRate)+'/min':'—'}</b>best sprint${s.surv?`<br>survival ${s.surv}`:''}</div></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">Play a drill to see it here.</p>'}</section>
+   <section class="card section"><h2>Badges <small>${Object.keys(S.badges).length}/${BADGES.length}</small></h2><div class="badges">${BADGES.map(([id,n,dsc])=>`<div class="bdg ${S.badges[id]?'got':''}"><span class="m">${S.badges[id]?'★':'?'}</span><span style="min-width:0"><b>${n}</b><small>${dsc}</small></span></div>`).join('')}</div></section>
+   <p class="muted" style="font-size:.85rem;margin-top:16px">Backup, restore and reset are in Settings (gear icon).</p>`;
+  const gw=$('#goWeak');if(gw)gw.addEventListener('click',()=>openSetup('weak'));
+}
+
+/* ---------- boot ---------- */
+applyTheme();refreshHeader();
+if(location.hash==='#play'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+route();
+
+</script>
+</body>
+</html>
