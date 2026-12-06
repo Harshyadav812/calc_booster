@@ -1,5 +1,5 @@
 /* Offline support: app files are cached on install and refreshed in the background (stale-while-revalidate); Google Fonts are cached on first use. */
-const VERSION='20261206122339';
+const VERSION='20261206122416';
 const CACHE='calc-booster-'+VERSION;
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});

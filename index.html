@@ -1743,6 +1743,8 @@ async function renderNotes(){
   $('#nImport').addEventListener('change',e=>importNotes(e.target.files[0]));
 }
 function exportNotes(all){
+  let framed=false;try{framed=window.top!==window;}catch(e){framed=true;}
+  if(framed){toast('Exporting files only works in the installed app or the GitHub Pages site.',3600);return;}
   try{const blob=new Blob([JSON.stringify({app:'cgl-calc-booster-notes',v:1,notes:all})],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`calc-booster-notes-${today()}.json`;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);toast('Notes file saved to your downloads');}
