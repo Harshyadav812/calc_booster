@@ -424,26 +424,33 @@ body.playing .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto
 .imgbar button{border:0;background:none;color:var(--surface);height:32px;min-width:34px;padding:0 8px;border-radius:8px;font:700 .8rem var(--f-ui);display:inline-flex;align-items:center;gap:4px}
 .imgbar button:hover{background:color-mix(in srgb,var(--surface) 18%,transparent)}
 .imgbar .i{width:16px;height:16px}
-/* drawing pad (full screen) */
-body.drawing{overflow:hidden}
-.drawwrap{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-.drawbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.drawbar .pens,.drawbar .sizes{display:flex;gap:4px;align-items:center}
-.drawbar .pens{order:3;flex-basis:100%;justify-content:center}
-.drawbar .sizes{margin-left:auto}
-.pen{width:32px;height:32px;border-radius:50%;border:3px solid var(--surface);background:var(--c);box-shadow:0 0 0 1px var(--line)}
-.pen.on{box-shadow:0 0 0 2px var(--ink)}
-.pen.er{background:var(--sunk);color:var(--ink);display:grid;place-items:center}.pen.er .i{width:16px;height:16px}
-.sz{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
-.sz i{display:block;border-radius:50%;background:var(--ink)}
-.sz.on{border-color:var(--ink);background:var(--sunk)}
-.drawstage{flex:1;min-height:0;display:grid;place-items:center;padding:8px}
-.canvases{position:relative;box-shadow:var(--shadow);border-radius:6px;overflow:hidden;background:#fff}
-.canvases canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cink{touch-action:none;cursor:crosshair}
-@media (min-width:700px){.drawbar .pens{order:0;flex-basis:auto}}
+/* handwriting layer over the whole note */
+.inklayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.inklayer path.hl{opacity:.38}
+:root:not([data-theme="dark"]) .inklayer path.hl{mix-blend-mode:multiply}
+.penmode .inklayer{pointer-events:auto;touch-action:none;cursor:crosshair}
+.penmode .nbody{user-select:none;-webkit-user-select:none;border-style:dashed;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.imgsel{z-index:3}
+.ntools .tg{display:flex;align-items:center;gap:4px}
+.ntools .tg-pen{display:none;flex-wrap:wrap;row-gap:4px}
+.penmode .ntools .tg-text{display:none}.penmode .ntools .tg-pen{display:flex}
+.penmode .ntools{overflow:visible}
+.ntools .modebtn{background:var(--accent-soft);color:var(--ink)}
+.ntools .modebtn span{display:inline!important;font-size:.8rem}
+.ntools .tool.on{background:var(--ink);color:var(--surface)}
+.ntools button:disabled{opacity:.35}
+.ntools .brk{flex-basis:100%;height:0;padding:0;min-width:0}
+.ntools .swatches,.ntools .sizes{display:flex;gap:3px;align-items:center}
+.ntools .sizes{margin-left:auto}
+.ntools .sw{min-width:0;width:30px;height:30px;padding:0;border-radius:50%;background:var(--c)!important;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.ntools .sw.on{box-shadow:0 0 0 2px var(--ink)}
+.ntools .sz{min-width:0;width:32px;height:32px;padding:0;border:1px solid var(--line)}
+.ntools .sz i{display:block;border-radius:50%;background:var(--ink)}
+.ntools .sz.on{border-color:var(--ink);background:var(--sunk)}
+.penhint{display:none;font-size:.78rem;margin:0}.penmode .penhint{display:block}
+.imgsel.below .imgbar{top:auto;bottom:-48px}
 @media (max-width:420px){.bottomnav button{font-size:.64rem}}
-@media (max-width:480px){.ntools{gap:2px}.ntools button,.ntools .tbtn{min-width:36px;padding:0 6px}.ntools .tbtn span,.ntools button span:not(.hlswatch){display:none}}
+@media (max-width:480px){.ntools{gap:2px}.ntools button,.ntools .tbtn{min-width:33px;padding:0 5px}.ntools .modebtn{padding:0 8px}.ntools .tbtn span,.ntools button span:not(.hlswatch){display:none}}
 
 </style>
 </head>
@@ -1720,7 +1727,8 @@ const NI={
   plus:ic('<path d="M12 5v14M5 12h14"/>'),img:ic('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>'),
   trash:ic('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),undo:ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
   eraser:ic('<path d="m7 21-4-4 10-10 7 7-7 7z"/><path d="M22 21H7"/>'),list:ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'),
-  upload:ic('<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>')};
+  upload:ic('<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>'),redo:ic('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>'),
+  type:ic('<path d="M4 7V5h16v2M9 19h6M12 5v14"/>'),marker:ic('<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>')};
 let NQ='';
 async function renderNotes(){
   const v=$('#view-notes');const all=(await NDB.all()).sort((a,b)=>(b.updated||0)-(a.updated||0));
@@ -1730,13 +1738,13 @@ async function renderNotes(){
   v.innerHTML=`<div class="pagehead"><h1>Notes</h1><p>Your own tips and tricks, with drawings and pictures. Saved on this device.</p></div>
    <div class="notebar"><input type="search" id="nSearch" class="nsearch" placeholder="Search notes" value="${esc(NQ)}" aria-label="Search notes">
      <button class="btn pri" id="nNew">${NI.plus} New note</button></div>
-   ${all.length?'':`<div class="card nempty"><b>No notes yet</b><p class="muted">Write down shortcuts that click for you, sketch a method by hand, or paste a screenshot of a question you got wrong. Pictures can be resized and drawn on.</p></div>`}
+   ${all.length?'':`<div class="card nempty"><b>No notes yet</b><p class="muted">Type shortcuts that click for you, write and sketch with the pen anywhere on the page, or paste a screenshot of a question you got wrong and mark it up.</p></div>`}
    ${all.length&&!list.length?`<p class="muted">No note matches “${esc(NQ)}”.</p>`:''}
-   <div class="nlist">${list.map(n=>{const tx=noteText(n.html),im=noteImgs(n.html);return `<button class="card ncard" data-id="${esc(n.id)}">
-     <b>${esc(n.title||'Untitled note')}</b><span class="snip">${esc(tx.slice(0,140))||'<i class="muted">No text</i>'}</span>
-     <span class="meta">${fmtDate(n.updated)}${im?` · ${im} picture${im>1?'s':''}`:''}</span></button>`;}).join('')}</div>
+   <div class="nlist">${list.map(n=>{const tx=noteText(n.html),im=noteImgs(n.html),ink=Array.isArray(n.ink)&&n.ink.length;return `<button class="card ncard" data-id="${esc(n.id)}">
+     <b>${esc(n.title||'Untitled note')}</b><span class="snip">${esc(tx.slice(0,140))||`<i class="muted">${ink?'Handwritten note':'No text'}</i>`}</span>
+     <span class="meta">${fmtDate(n.updated)}${im?` · ${im} picture${im>1?'s':''}`:''}${ink?' · handwriting':''}</span></button>`;}).join('')}</div>
    ${all.length?`<div class="nfoot"><button class="btn sm" id="nExport">${I.download} Export notes</button><label class="btn sm">${NI.upload} Import<input type="file" id="nImport" accept="application/json,.json" hidden></label></div>`:`<div class="nfoot"><label class="btn sm">${NI.upload} Import notes<input type="file" id="nImport" accept="application/json,.json" hidden></label></div>`}`;
-  $('#nNew').addEventListener('click',async()=>{const n={id:newNoteId(),title:'',html:'',created:Date.now(),updated:Date.now()};await NDB.put(n);go('note-'+n.id);});
+  $('#nNew').addEventListener('click',async()=>{const n={id:newNoteId(),title:'',html:'',ink:[],created:Date.now(),updated:Date.now()};await NDB.put(n);go('note-'+n.id);});
   const s=$('#nSearch');s.addEventListener('input',()=>{NQ=s.value;clearTimeout(s._t);s._t=setTimeout(async()=>{await renderNotes();const s2=$('#nSearch');if(s2){s2.focus();s2.setSelectionRange(s2.value.length,s2.value.length);}},180);});
   $$('.ncard',v).forEach(c=>c.addEventListener('click',()=>go('note-'+c.dataset.id)));
   const ex=$('#nExport');if(ex)ex.addEventListener('click',()=>exportNotes(all));
@@ -1755,36 +1763,82 @@ async function importNotes(file){
   try{const o=JSON.parse(await file.text());if(!o||o.app!=='cgl-calc-booster-notes'||!Array.isArray(o.notes))throw 0;
     const have=new Map((await NDB.all()).map(n=>[n.id,n]));let added=0;
     for(const n of o.notes){if(!n||typeof n.id!=='string'||!/^[\w-]{1,40}$/.test(n.id))continue;
-      const clean={id:n.id,title:String(n.title||'').slice(0,200),html:cleanHTML(String(n.html||'')),created:+n.created||Date.now(),updated:+n.updated||Date.now()};
+      const clean={id:n.id,title:String(n.title||'').slice(0,200),html:cleanHTML(String(n.html||'')),ink:cleanInk(n.ink),created:+n.created||Date.now(),updated:+n.updated||Date.now()};
       const old=have.get(clean.id);if(old&&old.updated>=clean.updated)continue;if(await NDB.put(clean))added++;}
     toast(added?`Imported ${added} note${added>1?'s':''}`:'Nothing new in that file');renderNotes();}
   catch(e){toast('That is not a Calc Booster notes file.',3000);}
 }
 
+/* ---------- handwriting (ink) ----------
+   Strokes live on one SVG layer laid over the whole note, so you can write anywhere: on text, on pictures, below them.
+   Coordinates are stored in "page units": the note is 1000 units wide, so ink scales with the screen.
+   Stroke: {c: colour name, w: width in units, h: 1 for highlighter, p: [x0,y0,x1,y1,…]} */
+const INK_COLORS={ink:'var(--ink)',red:'#e03131',blue:'#2f6fe0',green:'#0c9b6e',orange:'#e2621b',yellow:'#ffd43b',pink:'#f783ac'};
+const PEN_SIZES=[4,8,16];
+function cleanInk(a){
+  if(!Array.isArray(a))return [];const out=[];
+  for(const s of a.slice(0,6000)){
+    if(!s||typeof s!=='object'||!Object.prototype.hasOwnProperty.call(INK_COLORS,s.c)||!Array.isArray(s.p))continue;
+    const w=Number(s.w);if(!(w>0&&w<=120))continue;
+    let p=s.p.slice(0,40000).map(Number);if(p.length%2)p=p.slice(0,-1);
+    if(p.length<2||p.some(v=>!Number.isFinite(v)||v<-100||v>1e6))continue;
+    out.push({c:s.c,w,h:s.h?1:0,p});}
+  return out;
+}
+function pathD(p){
+  const n=p.length/2;if(n===1)return `M${p[0]} ${p[1]}l0.01 0`;
+  let d=`M${p[0]} ${p[1]}`;
+  for(let i=1;i<n-1;i++){const x=p[2*i],y=p[2*i+1];d+=`Q${x} ${y} ${((x+p[2*i+2])/2).toFixed(1)} ${((y+p[2*i+3])/2).toFixed(1)}`;}
+  return d+`L${p[2*n-2]} ${p[2*n-1]}`;
+}
+const SVGNS='http://www.w3.org/2000/svg';
+function strokeEl(s){
+  const el=document.createElementNS(SVGNS,'path');
+  el.setAttribute('d',pathD(s.p));el.setAttribute('fill','none');el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
+  el.setAttribute('stroke-width',s.w);el.style.stroke=INK_COLORS[s.c];if(s.h)el.setAttribute('class','hl');
+  s._el=el;return el;
+}
+function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));const x=ax+t*dx-px,y=ay+t*dy-py;return Math.sqrt(x*x+y*y);}
+function hitStroke(s,x,y,r){const p=s.p,rr=r+s.w/2;if(p.length===2)return Math.hypot(p[0]-x,p[1]-y)<=rr;
+  for(let i=0;i+3<p.length;i+=2)if(segDist(x,y,p[i],p[i+1],p[i+2],p[i+3])<=rr)return true;return false;}
+
 /* ---------- editor ---------- */
-let NE=null; // {id,note,dirty,timer,sel,range}
+let NE=null; // {id,note,ink,dirty,timer,sel,range,pen,tool,color:{pen,hl},size,undo,redo}
+let penSeen=false; // once a stylus is used, one finger scrolls instead of drawing (like Samsung Notes)
 async function openNote(id){
   const v=$('#view-notes');const n=await NDB.get(id);
   if(!n){toast('That note no longer exists');go('notes');return;}
   if(curRoute!=='note-'+id)return;
-  NE={id,note:n,dirty:false,timer:0,sel:null,range:null};
-  v.innerHTML=`<div class="nedit">
+  NE={id,note:n,ink:cleanInk(n.ink),dirty:false,timer:0,sel:null,range:null,pen:false,tool:'pen',color:{pen:'ink',hl:'yellow'},size:1,undo:[],redo:[]};
+  v.innerHTML=`<div class="nedit" id="nEdit">
     <div class="nhead"><button class="iconbtn" id="nBack" aria-label="Back to notes">${I.back}</button>
       <input class="ntitle" id="nTitle" placeholder="Title" maxlength="200" value="${esc(n.title)}" aria-label="Note title">
       <span class="nstat" id="nStat" aria-live="polite"></span>
       <button class="iconbtn" id="nDel" aria-label="Delete note">${NI.trash}</button></div>
-    <div class="ntools" role="toolbar" aria-label="Formatting">
-      <button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button><button data-cmd="underline" aria-label="Underline"><u>U</u></button>
-      <button data-cmd="h3" aria-label="Heading">H</button><button data-cmd="hl" aria-label="Highlight"><span class="hlswatch">ab</span></button>
-      <button data-cmd="insertUnorderedList" aria-label="Bullet list">${NI.list}</button>
-      <span class="sep"></span>
-      <label class="tbtn" aria-label="Add picture">${NI.img}<span>Picture</span><input type="file" id="nFile" accept="image/*" multiple hidden></label>
-      <button data-cmd="draw" aria-label="Add a drawing">${NI.pen}<span>Draw</span></button></div>
+    <div class="ntools" role="toolbar" aria-label="Note tools">
+      <div class="tg tg-text">
+        <button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button><button data-cmd="underline" aria-label="Underline"><u>U</u></button>
+        <button data-cmd="h3" aria-label="Heading">H</button><button data-cmd="hl" aria-label="Highlight text"><span class="hlswatch">ab</span></button>
+        <button data-cmd="insertUnorderedList" aria-label="Bullet list">${NI.list}</button>
+        <label class="tbtn" aria-label="Add picture">${NI.img}<input type="file" id="nFile" accept="image/*" multiple hidden></label>
+        <button class="modebtn" data-mode="pen" aria-label="Write with pen">${NI.pen}<span>Pen</span></button></div>
+      <div class="tg tg-pen">
+        <button class="modebtn on" data-mode="text" aria-label="Back to typing">${NI.type}<span>Type</span></button>
+        <button class="tool on" data-tool="pen" aria-label="Pen">${NI.pen}</button>
+        <button class="tool" data-tool="hl" aria-label="Highlighter">${NI.marker}</button>
+        <button class="tool" data-tool="erase" aria-label="Eraser (removes whole strokes)">${NI.eraser}</button>
+        <button data-ink="undo" aria-label="Undo">${NI.undo}</button><button data-ink="redo" aria-label="Redo">${NI.redo}</button>
+        <span class="brk"></span>
+        <span class="swatches">${Object.keys(INK_COLORS).map(c=>`<button class="sw" data-color="${c}" style="--c:${INK_COLORS[c]}" aria-label="${c==='ink'?'Default':c} colour"></button>`).join('')}</span>
+        <span class="sizes">${PEN_SIZES.map((s,i)=>`<button class="sz" data-size="${i}" aria-label="Size ${i+1}"><i style="width:${4+i*4}px;height:${4+i*4}px"></i></button>`).join('')}</span></div>
+    </div>
     <div class="nwrap" id="nWrap">
-      <div class="nbody" id="nBody" contenteditable="true" spellcheck="true" aria-label="Note" data-ph="Write a trick, paste a picture (Ctrl+V or long-press → Paste), or tap Draw."></div>
+      <div class="nbody" id="nBody" contenteditable="true" spellcheck="true" aria-label="Note" data-ph="Type here, paste a picture, or tap Pen to write and draw anywhere on the page."></div>
+      <svg class="inklayer" id="nInk" aria-hidden="true"></svg>
       <div class="imgsel" id="imgSel" hidden><span class="rsz" id="imgRsz" aria-hidden="true"></span>
-        <div class="imgbar"><button data-w="35">S</button><button data-w="60">M</button><button data-w="100">Full</button><button data-act="draw">${NI.pen} Draw on it</button><button data-act="del" aria-label="Remove picture">${NI.trash}</button></div></div>
-    </div></div>`;
+        <div class="imgbar"><button data-w="35">S</button><button data-w="60">M</button><button data-w="100">Full</button><button data-act="del" aria-label="Remove picture">${NI.trash}</button></div></div>
+    </div>
+    <p class="muted penhint" id="penHint">Pen mode: write anywhere. Scroll with two fingers${penSeen?' or one finger (stylus detected)':''}.</p></div>`;
   const body=$('#nBody');body.innerHTML=cleanHTML(n.html);
   $('#nBack').addEventListener('click',()=>go('notes'));
   $('#nDel').addEventListener('click',()=>confirmDelete());
@@ -1797,26 +1851,38 @@ async function openNote(id){
     const r=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;if(r)NE.range=r;addFiles(fs);});
   body.addEventListener('click',e=>{const f=e.target.closest('figure.nimg');selectFig(f||null);});
   body.addEventListener('keydown',e=>{if(NE.sel&&(e.key==='Backspace'||e.key==='Delete')){e.preventDefault();removeFig(NE.sel);}});
-  $$('.ntools [data-cmd]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>toolCmd(b.dataset.cmd));});
+  const tools=$('.ntools');
+  tools.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
+  $$('[data-cmd]',tools).forEach(b=>b.addEventListener('click',()=>toolCmd(b.dataset.cmd)));
+  $$('[data-mode]',tools).forEach(b=>b.addEventListener('click',()=>setPen(b.dataset.mode==='pen')));
+  $$('[data-tool]',tools).forEach(b=>b.addEventListener('click',()=>{NE.tool=b.dataset.tool;syncPenUI();}));
+  $$('[data-color]',tools).forEach(b=>b.addEventListener('click',()=>{if(NE.tool==='erase')NE.tool='pen';NE.color[NE.tool]=b.dataset.color;syncPenUI();}));
+  $$('[data-size]',tools).forEach(b=>b.addEventListener('click',()=>{NE.size=+b.dataset.size;if(NE.tool==='erase')NE.tool='pen';syncPenUI();}));
+  $('[data-ink="undo"]',tools).addEventListener('click',()=>inkUndo(NE.undo,NE.redo));
+  $('[data-ink="redo"]',tools).addEventListener('click',()=>inkUndo(NE.redo,NE.undo));
   $('#nFile').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value='';});
   const bar=$('#imgSel');
   bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
   $$('.imgbar [data-w]',bar).forEach(b=>b.addEventListener('click',()=>{if(!NE.sel)return;NE.sel.style.width=b.dataset.w+'%';placeSel();markDirty();}));
   $('.imgbar [data-act="del"]',bar).addEventListener('click',()=>NE.sel&&removeFig(NE.sel));
-  $('.imgbar [data-act="draw"]',bar).addEventListener('click',()=>{const f=NE.sel;if(f)openDraw(f.querySelector('img').src,url=>{f.querySelector('img').src=url;markDirty();placeSel();});});
-  setupResize();
+  setupResize();setupInk();
+  NE.ro=new ResizeObserver(()=>{sizeInk();placeSel();});NE.ro.observe(body);
   window.addEventListener('resize',placeSel);
-  if(!n.title&&!n.html)$('#nTitle').focus();
+  NE.ink.forEach(s=>$('#nInk').appendChild(strokeEl(s)));
+  fitInk();syncPenUI();
+  if(!n.title&&!n.html&&!NE.ink.length)$('#nTitle').focus();
   setStat('');
 }
-function closeNoteEditor(){if(!NE)return;flushNote(true);document.removeEventListener('selectionchange',trackRange);window.removeEventListener('resize',placeSel);NE=null;}
+function closeNoteEditor(){if(!NE)return;flushNote(true);document.removeEventListener('selectionchange',trackRange);window.removeEventListener('resize',placeSel);if(NE.ro)NE.ro.disconnect();NE=null;}
 function trackRange(){if(!NE)return;const s=document.getSelection(),b=$('#nBody');if(s&&s.rangeCount&&b&&b.contains(s.anchorNode))NE.range=s.getRangeAt(0).cloneRange();}
 function setStat(t){const s=$('#nStat');if(s)s.textContent=t;}
 function markDirty(){if(!NE)return;NE.dirty=true;setStat('Saving…');clearTimeout(NE.timer);NE.timer=setTimeout(()=>flushNote(),600);}
+const plainInk=a=>a.map(s=>({c:s.c,w:s.w,h:s.h,p:s.p}));
 async function flushNote(leaving){
   if(!NE)return;clearTimeout(NE.timer);const e=NE,b=$('#nBody'),t=$('#nTitle');
   if(b&&t){e.note.title=t.value.trim().slice(0,200);e.note.html=cleanHTML(b.innerHTML);}
-  const empty=!e.note.title&&!noteText(e.note.html)&&!noteImgs(e.note.html);
+  e.note.ink=plainInk(e.ink);
+  const empty=!e.note.title&&!noteText(e.note.html)&&!noteImgs(e.note.html)&&!e.ink.length;
   if(leaving&&empty){await NDB.del(e.id);return;}
   if(!e.dirty)return;e.dirty=false;e.note.updated=Date.now();
   const ok=await NDB.put(e.note);
@@ -1825,18 +1891,83 @@ async function flushNote(leaving){
 }
 function confirmDelete(){
   const root=openSheet(`<div class="sheet-head"><h2>Delete this note?</h2><button class="iconbtn" data-act="close" aria-label="Close">${I.x}</button></div>
-   <div class="sheet-body"><p style="margin:0">“${esc(($('#nTitle').value||'Untitled note'))}” and its pictures will be removed from this device. This can’t be undone.</p></div>
+   <div class="sheet-body"><p style="margin:0">“${esc(($('#nTitle').value||'Untitled note'))}” with its pictures and handwriting will be removed from this device. This can’t be undone.</p></div>
    <div class="sheet-foot"><button class="btn" data-act="close">Keep it</button><button class="btn pri big" id="nDelYes">${NI.trash} Delete</button></div>`);
-  $('#nDelYes',root).addEventListener('click',async()=>{const id=NE&&NE.id;closeSheet();if(!id)return;clearTimeout(NE.timer);NE.dirty=false;document.removeEventListener('selectionchange',trackRange);NE=null;await NDB.del(id);toast('Note deleted');go('notes');});
+  $('#nDelYes',root).addEventListener('click',async()=>{const id=NE&&NE.id;closeSheet();if(!id)return;clearTimeout(NE.timer);NE.dirty=false;document.removeEventListener('selectionchange',trackRange);if(NE.ro)NE.ro.disconnect();NE=null;await NDB.del(id);toast('Note deleted');go('notes');});
 }
 function toolCmd(c){
-  const b=$('#nBody');if(c==='draw'){openDraw(null,url=>insertFig(url,100));return;}
-  b.focus();if(NE.range){const s=document.getSelection();s.removeAllRanges();s.addRange(NE.range);}
+  const b=$('#nBody');b.focus();if(NE.range){const s=document.getSelection();s.removeAllRanges();s.addRange(NE.range);}
   try{if(c==='h3'){const inH=(()=>{let n=document.getSelection().anchorNode;while(n&&n!==b){if(n.nodeName==='H3')return true;n=n.parentNode;}return false;})();document.execCommand('formatBlock',false,inH?'div':'h3');}
     else if(c==='hl'){const cur=document.queryCommandValue('hiliteColor')||document.queryCommandValue('backColor');const on=/255,\s*229,\s*138|ffe58a/i.test(cur);document.execCommand('hiliteColor',false,on?'transparent':'#ffe58a');}
     else document.execCommand(c,false,null);}catch(e){}
   markDirty();
 }
+
+/* --- pen mode --- */
+function setPen(on){
+  NE.pen=on;if(on){const a=document.activeElement;if(a&&a.blur)a.blur();selectFig(null);}
+  fitInk();syncPenUI();
+}
+function syncPenUI(){
+  const ed=$('#nEdit');if(!ed)return;ed.classList.toggle('penmode',NE.pen);
+  $$('[data-tool]',ed).forEach(b=>b.classList.toggle('on',b.dataset.tool===NE.tool));
+  const col=NE.tool==='erase'?null:NE.color[NE.tool];
+  $$('[data-color]',ed).forEach(b=>b.classList.toggle('on',b.dataset.color===col));
+  $$('[data-size]',ed).forEach(b=>b.classList.toggle('on',+b.dataset.size===NE.size&&NE.tool!=='erase'));
+  $('[data-ink="undo"]',ed).disabled=!NE.undo.length;$('[data-ink="redo"]',ed).disabled=!NE.redo.length;
+  const h=$('#penHint');if(h)h.textContent=`Pen mode: write anywhere, even on text and pictures. Scroll with two fingers${penSeen?' or one finger (stylus detected)':''}.`;
+}
+/* page units: the note is 1000 wide; the layer's height follows the note */
+function sizeInk(){const svg=$('#nInk'),b=$('#nBody');if(!svg||!b)return;const w=b.offsetWidth||1,h=b.offsetHeight||1;svg.setAttribute('viewBox',`0 0 1000 ${(h/w*1000).toFixed(1)}`);}
+function fitInk(extra){
+  const b=$('#nBody');if(!b||!NE)return;let maxY=0;for(const s of NE.ink)for(let i=1;i<s.p.length;i+=2)if(s.p[i]>maxY)maxY=s.p[i];
+  const px=maxY/1000*(b.offsetWidth||1)+(NE.pen?360:40)+(extra||0);
+  b.style.minHeight=`max(55vh, ${Math.round(px)}px)`;sizeInk();
+}
+/* undo/redo: an op lists strokes that were added or deleted; undoing one applies the opposite and hands the opposite op to the other stack */
+function inkUndo(from,to){
+  const op=from.pop();if(!op)return;
+  if(op.t==='add'){for(const {s} of op.list){const i=NE.ink.indexOf(s);if(i>=0)NE.ink.splice(i,1);}}
+  else{for(const {s,i} of op.list.slice().sort((a,b)=>a.i-b.i))NE.ink.splice(Math.min(i,NE.ink.length),0,s);}
+  $('#nInk').replaceChildren(...NE.ink.map(s=>s._el||strokeEl(s)));
+  to.push({t:op.t==='add'?'del':'add',list:op.list});
+  syncPenUI();fitInk();markDirty();
+}
+function setupInk(){
+  const svg=$('#nInk'),ptrs=new Map();let cur=null,scroll=null,erased=null;
+  const pt=e=>{const r=svg.getBoundingClientRect(),k=1000/r.width;return [Math.round((e.clientX-r.left)*k*10)/10,Math.round((e.clientY-r.top)*k*10)/10];};
+  const mid=()=>{const t=[...ptrs.values()].filter(p=>p.t==='touch');return t.length?t.reduce((a,p)=>a+p.y,0)/t.length:0;};
+  const dropCur=()=>{if(cur){cur._el.remove();cur=null;}};
+  const eraseAt=e=>{const [x,y]=pt(e);for(let i=NE.ink.length-1;i>=0;i--){const s=NE.ink[i];if(hitStroke(s,x,y,14)){NE.ink.splice(i,1);s._el.remove();erased.push({s,i});}}};
+  svg.addEventListener('pointerdown',e=>{
+    if(!NE||!NE.pen)return;e.preventDefault();
+    if(e.pointerType==='pen'&&!penSeen){penSeen=true;syncPenUI();}
+    ptrs.set(e.pointerId,{y:e.clientY,t:e.pointerType});try{svg.setPointerCapture(e.pointerId);}catch(_){}
+    const touches=[...ptrs.values()].filter(p=>p.t==='touch').length;
+    if(e.pointerType==='touch'&&(touches>=2||penSeen)){dropCur();scroll={y:mid()};return;}
+    if(ptrs.size>1||scroll)return;
+    if(NE.tool==='erase'){erased=[];eraseAt(e);return;}
+    const hl=NE.tool==='hl';cur={c:NE.color[NE.tool],w:PEN_SIZES[NE.size]*(hl?3:1),h:hl?1:0,p:pt(e)};
+    svg.appendChild(strokeEl(cur));
+  });
+  svg.addEventListener('pointermove',e=>{
+    const p=ptrs.get(e.pointerId);if(!p)return;p.y=e.clientY;
+    if(scroll){const m=mid();window.scrollBy(0,scroll.y-m);scroll.y=m;return;}
+    if(erased){eraseAt(e);return;}
+    if(!cur)return;
+    const co=e.getCoalescedEvents?e.getCoalescedEvents():null;for(const ev of (co&&co.length?co:[e])){const [x,y]=pt(ev),n=cur.p.length;if(Math.hypot(x-cur.p[n-2],y-cur.p[n-1])<1.5)continue;cur.p.push(x,y);}
+    cur._el.setAttribute('d',pathD(cur.p));
+    const b=$('#nBody'),lastY=cur.p[cur.p.length-1]/1000*b.offsetWidth;if(lastY>b.offsetHeight-140)fitInk(220);
+  });
+  const end=e=>{
+    ptrs.delete(e.pointerId);
+    if(cur){NE.ink.push(cur);NE.undo.push({t:'add',list:[{s:cur,i:NE.ink.length-1}]});NE.redo=[];cur=null;markDirty();syncPenUI();fitInk();}
+    if(erased){if(erased.length){NE.undo.push({t:'del',list:erased});NE.redo=[];markDirty();syncPenUI();fitInk();}erased=null;}
+    if(![...ptrs.values()].some(p=>p.t==='touch'))scroll=null;else if(scroll)scroll.y=mid();
+  };
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+}
+
 /* --- pictures --- */
 function onPaste(e){
   const cd=e.clipboardData;if(!cd)return;
@@ -1848,7 +1979,7 @@ function onPaste(e){
   const text=cd.getData('text/plain');
   if(text)document.execCommand('insertText',false,text);
   imgs.forEach(s=>insertFig(s,60));
-  if(!text&&!imgs.length&&html)toast('Pictures copied from web pages can’t be pasted. Save the picture and add it with the Picture button.',3600);
+  if(!text&&!imgs.length&&html)toast('Pictures copied from web pages can’t be pasted. Save the picture and add it with the picture button.',3600);
 }
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});}
 async function shrink(file){
@@ -1875,76 +2006,22 @@ function insertFig(src,w){
   else b.appendChild(fig);
   fig.after(after);
   const s=document.getSelection(),nr=document.createRange();nr.setStart(after,0);nr.collapse(true);s.removeAllRanges();s.addRange(nr);NE.range=nr;
-  markDirty();im.addEventListener('load',placeSel);
+  markDirty();im.addEventListener('load',()=>{placeSel();sizeInk();});
 }
 function removeFig(f){const nx=f.nextSibling;f.remove();if(nx&&nx.nodeName==='DIV'&&!nx.textContent&&nx.childNodes.length<=1&&!nx.previousSibling)nx.remove();selectFig(null);markDirty();}
 function selectFig(f){if(!NE)return;$$('#nBody figure.on').forEach(x=>x.classList.remove('on'));NE.sel=f;if(f)f.classList.add('on');placeSel();}
 function placeSel(){
   const box=$('#imgSel');if(!box||!NE)return;const f=NE.sel;
-  if(!f||!f.isConnected){box.hidden=true;if(f)NE.sel=null;return;}
+  if(!f||!f.isConnected||NE.pen){box.hidden=true;if(f&&!f.isConnected)NE.sel=null;return;}
   const w=$('#nWrap').getBoundingClientRect(),r=f.getBoundingClientRect();
-  box.hidden=false;Object.assign(box.style,{left:(r.left-w.left)+'px',top:(r.top-w.top)+'px',width:r.width+'px',height:r.height+'px'});
+  box.hidden=false;box.classList.toggle('below',r.top-w.top<52);
+  Object.assign(box.style,{left:(r.left-w.left)+'px',top:(r.top-w.top)+'px',width:r.width+'px',height:r.height+'px'});
 }
 function setupResize(){
   const h=$('#imgRsz');let st=null;
   h.addEventListener('pointerdown',e=>{if(!NE||!NE.sel)return;e.preventDefault();h.setPointerCapture(e.pointerId);st={x:e.clientX,w:NE.sel.getBoundingClientRect().width,W:$('#nBody').clientWidth-2};});
   h.addEventListener('pointermove',e=>{if(!st||!NE||!NE.sel)return;const pct=Math.min(100,Math.max(12,(st.w+e.clientX-st.x)/st.W*100));NE.sel.style.width=pct.toFixed(1)+'%';placeSel();});
   const end=()=>{if(st){st=null;markDirty();}};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
-}
-
-/* ---------- drawing pad ---------- */
-const PEN_COLORS=['#122036','#e2621b','#2a55c4','#0c8766','#cc3333'];
-function openDraw(baseSrc,onDone){
-  const wrap=document.createElement('div');wrap.className='drawwrap';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Drawing pad');
-  wrap.innerHTML=`<div class="drawbar">
-     <button class="iconbtn" data-a="cancel" aria-label="Cancel drawing">${I.x}</button>
-     <div class="pens">${PEN_COLORS.map((c,i)=>`<button class="pen${i===0?' on':''}" data-c="${c}" style="--c:${c}" aria-label="Pen colour ${i+1}"></button>`).join('')}
-       <button class="pen er" data-c="erase" aria-label="Eraser">${NI.eraser}</button></div>
-     <div class="sizes">${[2,5,10].map((s,i)=>`<button class="sz${i===1?' on':''}" data-s="${s}" aria-label="Pen size ${s}"><i style="width:${s+3}px;height:${s+3}px"></i></button>`).join('')}</div>
-     <button class="iconbtn" data-a="undo" aria-label="Undo">${NI.undo}</button>
-     <button class="btn sm" data-a="clear">Clear</button>
-     <button class="btn pri sm" data-a="done">Done</button></div>
-   <div class="drawstage"><div class="canvases"><canvas class="cbase"></canvas><canvas class="cink"></canvas></div></div>`;
-  document.body.appendChild(wrap);document.body.classList.add('drawing');
-  const stage=$('.drawstage',wrap),holder=$('.canvases',wrap),cb=$('.cbase',wrap),ci=$('.cink',wrap),xb=cb.getContext('2d'),xi=ci.getContext('2d');
-  let W,H,base=null,color=PEN_COLORS[0],size=5,undo=[],drawing=null,blank=!baseSrc;
-  const fit=()=>{const sw=stage.clientWidth-16,sh=stage.clientHeight-16,k=Math.min(sw/W,sh/H);holder.style.width=Math.floor(W*k)+'px';holder.style.height=Math.floor(H*k)+'px';};
-  const init=async()=>{
-    if(baseSrc){try{base=await loadImg(baseSrc);}catch(e){base=null;}}
-    if(base){const k=Math.min(1,1600/Math.max(base.naturalWidth,base.naturalHeight));W=Math.round(base.naturalWidth*k);H=Math.round(base.naturalHeight*k);}
-    else{const dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round((stage.clientWidth-16)*dpr);H=Math.round((stage.clientHeight-16)*dpr);}
-    [cb,ci].forEach(c=>{c.width=W;c.height=H;});
-    xb.fillStyle='#ffffff';xb.fillRect(0,0,W,H);if(base)xb.drawImage(base,0,0,W,H);
-    fit();};
-  init();
-  const ro=new ResizeObserver(()=>W&&fit());ro.observe(stage);
-  const pt=e=>{const r=ci.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};};
-  const lw=()=>size*Math.max(1,W/700);
-  ci.addEventListener('pointerdown',e=>{e.preventDefault();ci.setPointerCapture(e.pointerId);
-    undo.push(xi.getImageData(0,0,W,H));if(undo.length>25)undo.shift();
-    const p=pt(e);drawing={last:p,mid:p};
-    xi.globalCompositeOperation=color==='erase'?'destination-out':'source-over';xi.strokeStyle=color==='erase'?'#000':color;
-    xi.lineWidth=color==='erase'?lw()*4:lw();xi.lineCap='round';xi.lineJoin='round';
-    xi.beginPath();xi.arc(p.x,p.y,xi.lineWidth/2,0,Math.PI*2);xi.fillStyle=xi.strokeStyle;xi.fill();});
-  ci.addEventListener('pointermove',e=>{if(!drawing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-    for(const ev of evs){const p=pt(ev),m={x:(drawing.last.x+p.x)/2,y:(drawing.last.y+p.y)/2};
-      xi.beginPath();xi.moveTo(drawing.mid.x,drawing.mid.y);xi.quadraticCurveTo(drawing.last.x,drawing.last.y,m.x,m.y);xi.stroke();drawing.last=p;drawing.mid=m;}});
-  const up=()=>{drawing=null;};ci.addEventListener('pointerup',up);ci.addEventListener('pointercancel',up);
-  const close=()=>{ro.disconnect();wrap.remove();document.body.classList.remove('drawing');document.removeEventListener('keydown',onKey,true);};
-  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo();}};
-  document.addEventListener('keydown',onKey,true);
-  const doUndo=()=>{const s=undo.pop();if(s)xi.putImageData(s,0,0);};
-  wrap.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.c){color=b.dataset.c;$$('.pen',wrap).forEach(x=>x.classList.toggle('on',x===b));}
-    else if(b.dataset.s){size=+b.dataset.s;$$('.sz',wrap).forEach(x=>x.classList.toggle('on',x===b));}
-    else if(b.dataset.a==='undo')doUndo();
-    else if(b.dataset.a==='clear'){undo.push(xi.getImageData(0,0,W,H));xi.clearRect(0,0,W,H);}
-    else if(b.dataset.a==='cancel')close();
-    else if(b.dataset.a==='done'){
-      const out=document.createElement('canvas');out.width=W;out.height=H;const xo=out.getContext('2d');xo.drawImage(cb,0,0);xo.drawImage(ci,0,0);
-      let url=blank?out.toDataURL('image/png'):out.toDataURL('image/jpeg',.88);
-      if(blank&&url.length>900e3)url=out.toDataURL('image/jpeg',.9);
-      close();onDone(url);}});
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&NE)flushNote();});
 window.addEventListener('pagehide',()=>{if(NE)flushNote();});
