@@ -477,6 +477,42 @@ body.zooming main{padding-bottom:calc(min(34vh,320px) + 60px)}
 .zline{position:absolute;top:0;bottom:0;left:82%;width:2px;background:var(--blue);opacity:.8;pointer-events:none}
 .inklayer .selhandle.wrap{fill:var(--blue)}
 
+/* ---------- game layer ---------- */
+.xpfloat.minus{color:var(--bad);top:30px}
+.xpfloat.minus.left{right:auto;left:12px;top:8px}
+.xpfloat.goldf{font-size:1.3rem;color:var(--gold);text-shadow:0 0 12px color-mix(in srgb,var(--gold) 50%,transparent)}
+.board.hit{animation:boardhit .35s}
+@keyframes boardhit{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.board.gold{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--gold) 18%,transparent),transparent 70%);border-radius:20px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent)}
+.board.gold .qlabel{color:var(--gold);font-weight:800}
+.board.fever:not(.gold){background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 13%,transparent),transparent 70%);border-radius:20px}
+.substats .combo.hot{background:var(--accent);color:var(--accent-ink);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.modehelp.pen{color:var(--bad);font-weight:600}
+.gradestamp{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:900 2.6rem var(--f-display);border:4px solid currentColor;transform:rotate(-8deg);animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:scale(2.2) rotate(-20deg);opacity:0}}
+.gradestamp.gS{color:var(--gold);background:var(--gold-soft)}.gradestamp.gA{color:var(--ok);background:var(--ok-soft)}.gradestamp.gB{color:var(--blue);background:var(--blue-soft)}
+.gradestamp.gC{color:var(--muted);background:var(--sunk)}.gradestamp.gD{color:var(--bad);background:var(--bad-soft)}
+.res-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gradesub{margin:4px 0 0;font-size:.88rem}
+.dailynote{margin:10px 0 0;font-size:.85rem}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:confall 1.6s ease-in forwards}
+@keyframes confall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+.dailycard{width:100%;margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;background:linear-gradient(110deg,var(--accent-soft),var(--surface) 70%)}
+.dc-ico{font-size:1.6rem;flex:none}
+.dc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dc-t b{font-family:var(--f-display);font-size:1.05rem}.dc-t small{color:var(--muted);font-size:.8rem}
+.dc-s{flex:none;display:flex;flex-direction:column;align-items:center;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:6px 12px;line-height:1.1}.dc-s small{font-size:.66rem;font-weight:700}
+.quests{margin-top:12px;padding:12px 14px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.qhead h2{font-size:1.05rem}.qhead span{font-size:.75rem}
+.quest{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
+.quest .qi{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--sunk);font-weight:800;font-size:.85rem}
+.quest .qb{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:.86rem;font-weight:600}
+.qbar{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}.qbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.quest .qn{font-family:var(--f-num);font-size:.78rem;color:var(--muted);font-weight:700}
+.quest.done .qi{background:var(--ok);color:#fff}.quest.done .qb span{text-decoration:line-through;color:var(--muted)}.quest.done .qbar i{background:var(--ok)}
+@media (prefers-reduced-motion:reduce){.board.hit,.gradestamp,.substats .combo.hot{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1147,8 +1183,8 @@ const LEARN=[
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const HOSTED_URL="https://harshyadav812.github.io/calc_booster/";
 const STORE='cgl-calc-booster-v1';
-const blank=()=>({v:3,xp:0,correct:0,attempts:0,days:{},drills:{},facts:{},badges:{},settings:{},
-  prefs:{sound:true,haptics:true,instant:false,fadeEasy:true,keypad:'calc',theme:'system',style:'type',mode:'sprint',sprint:60,target:20,goal:100,installHidden:false},sets:{t:{},sq:{}},seen:{},read:{}});
+const blank=()=>({v:3,xp:0,correct:0,attempts:0,days:{},drills:{},facts:{},badges:{},settings:{},daily:{},q:null,qd:null,goldTotal:0,dailyDays:0,questAll:0,
+  prefs:{sound:true,haptics:true,instant:false,fadeEasy:true,penalty:'normal',keypad:'calc',theme:'system',style:'type',mode:'sprint',sprint:60,target:20,goal:100,installHidden:false},sets:{t:{},sq:{}},seen:{},read:{}});
 let S=load();
 function merge(o){const b=blank();if(o&&(o.v||0)<3){if(o.settings&&o.settings.frac)o.settings.frac.unit='cgl';o.v=3;}if(o&&o.facts&&typeof o.facts==='object'){for(const k of Object.keys(o.facts)){const f=o.facts[k];if(!f||typeof f!=='object'||/[<>&]/.test(JSON.stringify(f.p||{})))delete o.facts[k];}}if(o&&o.prefs)o.prefs.goal=Number(o.prefs.goal)||100;return Object.assign(b,o,{prefs:Object.assign(b.prefs,o.prefs||{}),sets:Object.assign(b.sets,o.sets||{})});}
 function load(){try{const raw=localStorage.getItem(STORE);if(raw)return merge(JSON.parse(raw));}catch(e){}return blank();}
@@ -1180,7 +1216,7 @@ let themeSetByUs=false;
 function applyTheme(){const t=S.prefs.theme;if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);themeSetByUs=true;}else if(themeSetByUs){document.documentElement.removeAttribute('data-theme');themeSetByUs=false;}}
 let AC=null;
 function tone(f,dur,type='sine',vol=.1,delay=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
-function sfx(k){if(!S.prefs.sound)return;if(k==='ok'){tone(740,.09);tone(1110,.12,'sine',.08,.06);}else if(k==='bad'){tone(196,.22,'triangle',.12);}else if(k==='combo'){[660,880,1320].forEach((f,i)=>tone(f,.12,'sine',.08,i*.07));}else if(k==='tick'){tone(520,.08,'sine',.07);}else if(k==='go'){tone(1040,.16,'sine',.09);}else if(k==='end'){[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.08,i*.09));}}
+function sfx(k){if(!S.prefs.sound)return;if(k==='ok'){tone(740,.09);tone(1110,.12,'sine',.08,.06);}else if(k==='bad'){tone(196,.22,'triangle',.12);}else if(k==='combo'){[660,880,1320].forEach((f,i)=>tone(f,.12,'sine',.08,i*.07));}else if(k==='tick'){tone(520,.08,'sine',.07);}else if(k==='go'){tone(1040,.16,'sine',.09);}else if(k==='gold'){[988,1319,1760].forEach((f,i)=>tone(f,.1,'sine',.07,i*.05));}else if(k==='pen'){tone(150,.28,'sawtooth',.06);tone(110,.3,'triangle',.08,.08);}else if(k==='end'){[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.08,i*.09));}}
 function buzz(ms){if(S.prefs.haptics&&navigator.vibrate){try{navigator.vibrate(ms);}catch(e){}}}
 function toast(msg,ms=2200){$$('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);}
 
@@ -1251,6 +1287,7 @@ function renderHome(){
       <div class="mini"><div class="ring" style="--p:${Math.min(100,td/goal*100)}"><span></span></div><div><div class="v">${td}<span class="muted" style="font-size:.7em">/${goal}</span></div><div class="l">${td>=goal?'goal done today':'correct today'}</div></div></div>
       <div class="mini"><div class="flame">${I.flame}</div><div><div class="v">${st}</div><div class="l">day streak</div></div></div>
     </div></section>
+  ${dailyCardHTML()}${questsHTML()}
   <div class="chips" style="margin-top:12px">
     <button class="btn pri" data-quick="warm">${I.play} 60-s warm-up</button>
     <button class="btn" data-quick="weak">Fix weak spots${due?` · ${due}`:''}</button>
@@ -1270,6 +1307,7 @@ function renderHome(){
     else if(q==='tables')startGame('tables',sanitize(DR.tables,Object.assign({},S.settings.tables,{from:2,to:30,order:'random'})),o);
     else if(q==='squares')startGame('squares',sanitize(DR.squares,{kind:'range',from:1,to:40}),o);
     else startGame('weak',{},{mode:'practice',style:S.prefs.style});}));
+  $('#dailyBtn').addEventListener('click',startDaily);
   const ib=$('#instBtn');if(ib)ib.addEventListener('click',doInstall);
   const ih=$('#instHide');if(ih)ih.addEventListener('click',()=>{S.prefs.installHidden=true;save();renderHome();toast('Install tip hidden. It is still in Settings.');});
 }
@@ -1305,7 +1343,7 @@ function renderSetup(){
       <div class="sheet-sec"><span class="eyebrow">Mode</span>${segHTML('mode',[['practice','Practice'],['sprint','Sprint'],['survival','Survival'],['target','Target']],ms.mode,'mseg')}
         ${ms.mode==='sprint'?`<div style="margin-top:10px">${segHTML('sprint',[[30,'30 s'],[60,'60 s'],[120,'2 min']],ms.sprint,'mseg')}</div>`:''}
         ${ms.mode==='target'?`<div style="margin-top:10px">${segHTML('target',[[10,'10 questions'],[20,'20'],[30,'30']],ms.target,'mseg')}</div>`:''}
-        <p class="modehelp">${MODEHELP[ms.mode]}</p></div>
+        <p class="modehelp">${MODEHELP[ms.mode]}</p><p class="modehelp pen">${penaltyText(ms.mode)}</p></div>
       ${d.mcqOnly?'':`<div class="sheet-sec"><span class="eyebrow">Answer by</span>${segHTML('style',[['type','Typing'],['mcq','4 options (exam style)']],ms.style,'mseg')}</div>`}
     </div>
     <div class="sheet-foot"><button class="btn" data-act="learn">${I.book} Tricks</button><button class="btn pri big" data-act="start">${I.play} Start</button></div>`,()=>{setupState=null;});
@@ -1329,6 +1367,7 @@ function openSettings(){
   const root=openSheet(`<div class="sheet-head"><h2>Settings</h2><button class="iconbtn" data-act="close" aria-label="Close">${I.x}</button></div>
    <div class="sheet-body">
     <div class="sheet-sec">${sw('sound','Sound','Short tones for right, wrong and streaks')}${sw('haptics','Vibration','Buzz on a wrong answer (Android phones)')}${sw('fadeEasy','Fewer easy questions as you level up','Facts like ×1, ×10, the 10, 11, 20 and 30 tables, 10² and ones you have mastered show up less often at higher levels.')}${sw('instant','Instant wrong','Mark wrong as soon as you type as many digits as the answer has. Faster sprints, no Enter needed.')}</div>
+    <div class="sheet-sec"><span class="eyebrow">Penalty for wrong answers</span>${segHTML('penalty',[['off','Off'],['normal','Normal'],['hard','Hard']],p.penalty,'pseg')}<p class="muted" style="margin:8px 0 0;font-size:.8rem">Timed rounds only. Normal: −8 XP, −3 s in Sprint, +5 s in Target. Hard: −15 XP, −5 s, +10 s. Golden questions cost double. XP loss never drops your level. Practice never penalises.</p></div>
     <div class="sheet-sec"><span class="eyebrow">Keypad layout</span>${segHTML('keypad',[['calc','7 8 9 on top (calculator)'],['phone','1 2 3 on top (phone)']],p.keypad,'pseg')}</div>
     <div class="sheet-sec"><span class="eyebrow">Theme</span>${segHTML('theme',[['system','Match device'],['light','Light'],['dark','Dark']],p.theme,'pseg')}</div>
     <div class="sheet-sec"><span class="eyebrow">Daily goal (correct answers)</span>${segHTML('goal',[[50,'50'],[100,'100'],[150,'150'],[250,'250'],[400,'400']],p.goal,'pseg')}</div>
@@ -1357,9 +1396,9 @@ function makeQ(dId,p){const q=DR[dId].build(p);q.d=dId;q.p=p;q.ansStr=String(q.a
 function startGame(id,s,opts){
   const d=DR[id];const wl=id==='weak'?weakList():null;
   if(id==='weak'&&!wl.length){toast('No weak spots yet. Play a few rounds of any drill first.',3200);return;}
-  G={id,d,s,mode:opts.mode,style:d.mcqOnly?'mcq':(opts.style||'type'),sprint:opts.sprint||60,target:opts.target||20,st:{},wl,recent:[],
+  G={daily:!!opts.daily,dq:opts.daily?dailyQuestions():null,title:opts.daily?'Daily challenge':'',xpLost:0,golden:0,gold:false,pace:[],id,d,s,mode:opts.mode,style:d.mcqOnly?'mcq':(opts.style||'type'),sprint:opts.sprint||60,target:opts.target||20,st:{},wl,recent:[],
     input:'',correct:0,wrong:0,streak:0,bestStreak:0,xp:0,lives:3,qn:0,times:[],slow:[],missed:[],running:true,locked:true,penalty:0,paused:false,lvl0:level(S.xp)};
-  S.seen[id]=1;dstat(id).plays++;save();
+  S.seen[id]=1;dstat(id).plays++;ensureQuests();S.qd.drills[id]=1;save();
   document.body.classList.add('playing');$('#play').hidden=false;
   try{if(location.hash!=='#play')location.hash='play';}catch(e){}
   renderPlay();lockScreen();
@@ -1369,7 +1408,7 @@ function countdown(n){
   const g=G,ov=document.createElement('div');ov.className='overlay';ov.innerHTML=`<div class="countdown" aria-live="assertive">${n}</div><p class="muted">${g.d.name} · ${MODELBL()}</p>`;$('#playcol').appendChild(ov);
   let k=n;sfx('tick');const t=setInterval(()=>{if(G!==g||!g.running){clearInterval(t);ov.remove();return;}k--;if(k<=0){clearInterval(t);ov.remove();sfx('go');g.t0=performance.now();nextQ();loop();}else{ov.firstElementChild.textContent=k;sfx('tick');}},650);
 }
-const MODELBL=()=>({practice:'Practice',sprint:`Sprint ${G.sprint}s`,survival:'Survival',target:`Target ${G.target}`}[G.mode]);
+const MODELBL=()=>G.daily?'20 questions':({practice:'Practice',sprint:`Sprint ${G.sprint}s`,survival:'Survival',target:`Target ${G.target}`}[G.mode]);
 /* Easy facts (×1, ×10, table of 11, 20, 30, 5², …) and facts already mastered come up less as the player levels up.
    Each candidate is skipped with probability skipP; after enough tries the last fresh candidate is used anyway,
    so a range made only of easy facts still works. */
@@ -1381,6 +1420,7 @@ function skipP(q){
   return 1-(1-e*easeDamp())*(1-m);
 }
 function genQ(){
+  if(G.daily){const r=G.dq[G.qn];return r?makeQ(r.d,r.p):null;}
   const g=G,d=g.d,seq=g.s.order==='seq';let q=null,fresh=null,last=null;
   for(let i=0;i<24;i++){
     let cand,forced=false;
@@ -1401,16 +1441,18 @@ function nextQ(){
   const g=G;if(!g||!g.running)return;
   if(g.mode==='target'&&g.qn>=g.target){endGame();return;}
   g.q=genQ();if(!g.q){endGame();return;}
+  g.gold=rollGolden(g);
   g.qn++;g.input='';g.locked=false;g.revealed=false;g.qStart=performance.now();
   if(g.mode==='survival')g.qLimit=qLimitFor(g.q);
   g.choices=g.style==='mcq'?(g.q.choices?g.q.choices():distract(g.q.ansStr)):null;
   drawQ();
+  const bd=$('#board');if(bd){bd.classList.toggle('gold',g.gold);if(g.gold){$('#qlabel').textContent='★ Golden question · 3× XP';sfx('gold');}}
 }
 function keypadKeys(){const top=S.prefs.keypad==='phone'?[['1','2','3'],['4','5','6'],['7','8','9']]:[['7','8','9'],['4','5','6'],['1','2','3']];return [...top[0],'⌫',...top[1],'.',...top[2],'/'];}
 function renderPlay(){
   const g=G,timed=g.mode!=='practice';
   $('#play').innerHTML=`<div class="playcol" id="playcol">
-   <div class="hud"><button class="iconbtn" id="quitBtn" aria-label="End round">${I.x}</button><span class="title">${g.d.name} · ${MODELBL()}</span>
+   <div class="hud"><button class="iconbtn" id="quitBtn" aria-label="End round">${I.x}</button><span class="title">${g.title||g.d.name} · ${MODELBL()}</span>
     ${timed?`<button class="iconbtn" id="pauseBtn" aria-label="Pause">${I.pause}</button>`:`<button class="iconbtn" id="hintBtn" aria-label="Show the trick">${I.bulb}</button>`}</div>
    <div class="substats"><span class="pill" id="hTime">–</span><span class="pill" id="hScore">✓ 0</span><span class="pill combo" id="hCombo" hidden></span>${g.mode==='survival'?'<span class="pill lives" id="hLives"></span>':''}</div>
    ${timed?'<div class="tbar" id="tbar"><i></i></div>':''}
@@ -1442,7 +1484,7 @@ function drawQ(){
 function updHUD(){
   const g=G;if(!g)return;
   $('#hScore').textContent=`✓ ${g.correct}${g.wrong?`  ✗ ${g.wrong}`:''}`;
-  const c=$('#hCombo'),mult=comboMult(g.streak);c.hidden=g.streak<3;c.textContent=`${g.streak} streak${mult>1?` ×${mult}`:''}`;
+  const c=$('#hCombo'),mult=comboMult(g.streak);c.hidden=g.streak<3;c.textContent=g.streak>=10?`🔥 ${g.streak} · ×${mult}`:`${g.streak} streak${mult>1?` ×${mult}`:''}`;c.classList.toggle('hot',g.streak>=10);const bd=$('#board');if(bd)bd.classList.toggle('fever',g.streak>=10);
   if(g.mode==='survival')$('#hLives').textContent='♥'.repeat(g.lives)+'♡'.repeat(3-g.lives);
 }
 const comboMult=s=>1+Math.min(Math.floor(s/5),4)*.5;
@@ -1498,28 +1540,34 @@ function choose(i){
 function answer(ok,timeout=false){
   const g=G,q=g.q,ms=performance.now()-g.qStart;g.locked=true;
   if(g.revealed)ok=false;
-  const ds=dstat(q.d);ds.attempts++;S.attempts++;
+  const ds=dstat(q.d);ds.attempts++;S.attempts++;ensureQuests();
+  const wf=S.facts[q.key],wasWeak=!!wf&&(wf.w>0||wf.slow)&&(wf.box||0)<=2&&(wf.due||0)<=Date.now();
   updFact(q,ok,ms);
   const ansEl=$('#ans');
   if(ok){
     g.correct++;g.streak++;g.bestStreak=Math.max(g.bestStreak,g.streak);g.times.push(ms);ds.correct++;S.correct++;S.days[today()]=(S.days[today()]||0)+1;
-    const par=DR[q.d].par*1000;if(ms>par*1.6)g.slow.push({q,ms});
+    const par=DR[q.d].par*1000;if(ms>par*1.6)g.slow.push({q,ms});g.pace.push(Math.min(2,par/Math.max(ms,1)));
+    if(wasWeak)S.qd.weak++;S.qd.streak=Math.max(S.qd.streak,g.streak);if(g.gold){g.golden++;S.goldTotal++;S.qd.golden++;}
     if(q.d==='tables'){const {a,b}=q.p;if(a>=2&&a<=30&&b>=1&&b<=10)S.sets.t[`${a}x${b}`]=1;}
     if(q.d==='squares'&&q.p.n<=40)S.sets.sq[q.p.n]=1;
-    const bonus=ms<par/2?10:ms<par?5:0,xp=Math.round((10+bonus)*comboMult(g.streak-1));g.xp+=xp;S.xp+=xp;
+    const bonus=ms<par/2?10:ms<par?5:0,xp=Math.round((10+bonus)*comboMult(g.streak-1)*(g.gold?3:1));g.xp+=xp;S.xp+=xp;
     if(ansEl)ansEl.classList.add('ok');
-    $('#fb').className='feedback ok';$('#fb').textContent=bonus===10?'Lightning fast':bonus?'Quick':'Correct';
-    const f=document.createElement('div');f.className='xpfloat';f.textContent=`+${xp} XP`;$('#board').appendChild(f);setTimeout(()=>f.remove(),800);
-    if(g.streak%5===0)sfx('combo');else sfx('ok');
-    checkLevel();updHUD();refreshHeader();save();
+    $('#fb').className='feedback ok';$('#fb').textContent=g.gold?'Golden! Triple XP':bonus===10?'Lightning fast':bonus?'Quick':'Correct';
+    floatText(`+${xp} XP`,g.gold?'goldf':'');
+    if(g.gold)sfx('gold');else if(g.streak%5===0)sfx('combo');else sfx('ok');
+    checkQuests();checkLevel();updHUD();refreshHeader();save();
     setTimeout(()=>{if(G===g&&g.running)nextQ();},g.style==='mcq'?300:160);
   }else{
     g.wrong++;g.streak=0;g.missed.push({q,you:timeout?'time up':g.revealed?'looked at the trick':g.input||'—'});
     if(g.mode==='survival')g.lives--;
-    if(g.mode==='target')g.penalty+=5000;
+    if(g.mode!=='practice'){const c=penCfg(),k=g.gold?2:1,lost=loseXP(g,c.xp*k);
+      if(g.mode==='target'){const add=g.daily?5000:c.tgt*1000*k;g.penalty+=add;if(add)floatText(`+${add/1000} s`,'minus left');}
+      if(g.mode==='sprint'&&c.sec){g.t0-=c.sec*1000*k;floatText(`−${c.sec*k} s`,'minus left');}
+      if(lost)floatText(`−${lost} XP`,'minus');refreshHeader();
+      const bd=$('#board');if(bd){bd.classList.remove('hit');void bd.offsetWidth;bd.classList.add('hit');}}
     if(ansEl)ansEl.classList.add('bad');
     $('#fb').className='feedback bad';$('#fb').innerHTML=`${timeout?'Time up · ':''}Answer: <span class="mono">${q.ansStr}</span>`;
-    sfx('bad');buzz(60);updHUD();save();
+    sfx(g.mode!=='practice'&&penCfg().xp?'pen':'bad');buzz(g.gold?[60,40,90]:60);updHUD();save();
     if(g.mode==='practice'){showExplain(q,timeout?'time up':g.revealed?null:(g.input||'—'));const hb=$('#hintBtn');if(hb)hb.disabled=true;}
     else{const dead=g.mode==='survival'&&g.lives<=0;setTimeout(()=>{if(G===g&&g.running){if(dead)endGame();else nextQ();}},dead?900:1100);}
   }
@@ -1567,7 +1615,11 @@ const BADGES=[
  ['explorer','Explorer','Play 10 different drills',(s)=>Object.keys(s.seen).length>=10],
  ['week','Seven-day streak','7 days in a row',()=>streakDays()>=7],
  ['reader','Trick collector','Open 8 trick chapters',(s)=>Object.keys(s.read).length>=8],
- ['level10','Tier-2 ready','Reach level 10',(s)=>level(s.xp)>=10]];
+ ['level10','Tier-2 ready','Reach level 10',(s)=>level(s.xp)>=10],
+ ['gradeS','Flawless','Get an S grade',(s,g)=>g&&g.grade==='S'],
+ ['golden10','Gold digger','Catch 10 golden questions',(s)=>(s.goldTotal||0)>=10],
+ ['daily7','Daily habit','Finish 7 daily challenges',(s)=>(s.dailyDays||0)>=7],
+ ['quests','Quest master','Finish all 3 daily quests in a day',(s)=>(s.questAll||0)>=1]];
 function checkBadges(g){const got=[];for(const [id,name,,fn] of BADGES){if(!S.badges[id]&&fn(S,g)){S.badges[id]=today();got.push(name);}}return got;}
 function endGame(silent=false){
   const g=G;if(!g)return;g.running=false;cancelAnimationFrame(raf);unlockScreen();
@@ -1575,30 +1627,39 @@ function endGame(silent=false){
   const el=(g.t0?performance.now()-g.t0:0)-(g.paused?performance.now()-g.pausedAt:0),ds=dstat(g.id),best=[];
   if(g.mode==='sprint'&&g.correct>0&&el>=g.sprint*1000-50){const rate=g.correct/(g.sprint/60);if(rate>ds.bestRate){if(ds.bestRate)best.push('pace');ds.bestRate=rate;}}
   if(g.mode==='survival'&&g.correct>ds.surv){if(ds.surv)best.push('survival');ds.surv=g.correct;}
-  let net=null;if(g.mode==='target'&&g.correct+g.wrong>=g.target){net=el+g.penalty;const k=String(g.target);if(!ds.target[k]||net<ds.target[k]){if(ds.target[k])best.push('time');ds.target[k]=net;}}
+  let net=null;if(g.mode==='target'&&g.correct+g.wrong>=g.target){net=el+g.penalty;
+    if(g.daily){if(recordDaily(g,net))best.push('daily');}
+    else{const k=String(g.target);if(!ds.target[k]||net<ds.target[k]){if(ds.target[k])best.push('time');ds.target[k]=net;}}}
+  ensureQuests();const gr=gradeOf(g);g.grade=gr?gr.g:null;
+  if(gr&&(gr.g==='S'||gr.g==='A'))S.qd.grade=1;
+  if(g.mode==='survival')S.qd.survival=Math.max(S.qd.survival,g.correct);
+  if(g.mode==='sprint'&&g.sprint===60&&el>=g.sprint*1000-50)S.qd.sprint=Math.max(S.qd.sprint,g.correct);
+  checkQuests();
   const badges=checkBadges(g);save();refreshHeader();
   try{if(location.hash==='#play')history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   if(silent||g.correct+g.wrong===0){route(curRoute||'');return;}
-  sfx('end');renderResult(g,el,net,best,badges);show('result');
+  sfx('end');renderResult(g,el,net,best,badges,gr);show('result');
+  if(best.length||(gr&&(gr.g==='S'||gr.g==='A'))||level(S.xp)>g.lvl0)confetti();
 }
-function renderResult(g,el,net,best,badges){
+function renderResult(g,el,net,best,badges,gr){
   const tot=g.correct+g.wrong,acc=tot?Math.round(g.correct/tot*100):0,avg=g.times.length?(g.times.reduce((a,b)=>a+b,0)/g.times.length/1000).toFixed(1):'—';
   const verdict=tot<5?'Short round. Play a full one to see your pace.':acc>=95&&g.correct>=10?'Exam-ready pace on this set.':acc>=80?'Solid. Now push the speed.':g.mode==='practice'?'Accuracy first. Read the trick for each miss below.':'Accuracy first. Try Practice mode on this drill.';
   const sprintFull=g.mode==='sprint'&&el>=g.sprint*1000-50;
   const slow=g.slow.sort((a,b)=>b.ms-a.ms).slice(0,5);
   const item=(q,right,sub)=>`<details class="qitem"><summary><span class="qq">${plain(q.text)}</span><span class="qa">${right}</span><span class="qy">${sub}</span></summary><div class="inner">${methodsHTML(q.explain())}</div></details>`;
   $('#view-result').innerHTML=`
-   <div class="res-head"><div><span class="eyebrow">${g.d.name} · ${{practice:'Practice',sprint:`${g.sprint}-s sprint${sprintFull?'':' (ended early)'}`,survival:'Survival',target:`Target ${g.target}`}[g.mode]}</span><h1>${verdict}</h1></div></div>
+   <div class="res-head"><div><span class="eyebrow">${g.title||g.d.name} · ${g.daily?'20 questions':{practice:'Practice',sprint:`${g.sprint}-s sprint${sprintFull?'':' (ended early)'}`,survival:'Survival',target:`Target ${g.target}`}[g.mode]}</span><h1>${gr?GRADE_TEXT[gr.g]:verdict}</h1>${gr?`<p class="muted gradesub">${verdict}</p>`:''}</div>${gr?`<div class="gradestamp g${gr.g}" aria-label="Grade ${gr.g}">${gr.g}</div>`:''}</div>
    <div class="tiles">
     <div class="card tile hl"><div class="v">${g.correct}${best.length?'<span class="newbest">NEW BEST</span>':''}</div><div class="l">correct${sprintFull?` · ${Math.round(g.correct/(g.sprint/60))}/min`:''}</div></div>
     <div class="card tile"><div class="v">${acc}%</div><div class="l">accuracy · ${g.wrong} missed</div></div>
     <div class="card tile"><div class="v">${net!==null?(net/1000).toFixed(1)+'s':avg+'s'}</div><div class="l">${net!==null?'time incl. penalties':'avg per correct'}</div></div>
-    <div class="card tile"><div class="v">+${g.xp}</div><div class="l">XP · best streak ${g.bestStreak}</div></div></div>
+    <div class="card tile"><div class="v">${g.xp-g.xpLost>=0?'+':'−'}${Math.abs(g.xp-g.xpLost)}</div><div class="l">net XP${g.xpLost?` · −${g.xpLost} for misses`:''} · best streak ${g.bestStreak}${g.golden?` · ★${g.golden}`:''}</div></div></div>
+   ${g.daily&&S.daily[today()]&&S.daily[today()].best?`<p class="muted dailynote">Daily challenge best today: <b class="num">${(S.daily[today()].best/1000).toFixed(1)} s</b> · ${S.daily[today()].tries} tr${S.daily[today()].tries>1?'ies':'y'} · same 20 questions all day</p>`:''}
    ${badges.length?`<div class="badgerow">${badges.map(b=>`<div class="bdg got"><span class="m">★</span><span><b>Badge unlocked</b><small>${b}</small></span></div>`).join('')}</div>`:''}
    <div class="res-actions"><button class="btn pri big" id="rAgain">${I.play} Play again</button><button class="btn" id="rSet">Change settings</button><button class="btn" id="rHome">All drills</button></div>
    ${g.missed.length?`<section class="listsec"><h2>Your misses</h2><p class="muted" style="margin:0;font-size:.85rem">Tap one for the worked trick. They come back in Weak spots.</p>${g.missed.slice(0,30).map(m=>item(m.q,m.q.ansStr,`you: ${m.you}`)).join('')}</section>`:''}
    ${slow.length?`<section class="listsec"><h2>Slowest correct answers</h2><p class="muted" style="margin:0;font-size:.85rem">Right, but slower than the target pace. These also come back in Weak spots.</p>${slow.map(s=>item(s.q,s.q.ansStr,`${(s.ms/1000).toFixed(1)} s (target ${DR[s.q.d].par} s)`)).join('')}</section>`:''}`;
-  const last={id:g.id,s:g.s,opts:{mode:g.mode,sprint:g.sprint,target:g.target,style:g.style}};
+  const last={id:g.id,s:g.s,opts:{mode:g.mode,sprint:g.sprint,target:g.target,style:g.style,daily:g.daily}};
   $('#rAgain').addEventListener('click',()=>startGame(last.id,last.s,last.opts));
   $('#rSet').addEventListener('click',()=>openSetup(last.id));
   $('#rHome').addEventListener('click',()=>go(''));
@@ -1697,6 +1758,105 @@ applyTheme();refreshHeader();
 if(location.hash==='#play'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
 // notes.js loads after this file, so the first route waits for every script
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>route());else setTimeout(()=>route());
+
+</script>
+<script>
+"use strict";
+/* ======================= Game layer: penalties, golden questions, grades, daily quests, daily challenge ======================= */
+
+/* ---------- penalties ---------- */
+const PENALTY={off:{xp:0,sec:0,tgt:0},normal:{xp:8,sec:3,tgt:5},hard:{xp:15,sec:5,tgt:10}};
+const penCfg=()=>PENALTY[S.prefs.penalty]||PENALTY.normal;
+// XP lost for a miss can empty your progress bar but never drops you a level
+function loseXP(g,n){if(!n)return 0;const floor=xpAt(level(S.xp)),lose=Math.max(0,Math.min(n,S.xp-floor));S.xp-=lose;g.xpLost+=lose;return lose;}
+function penaltyText(mode){
+  if(mode==='practice')return 'No penalties in Practice: take your time and read the tricks.';
+  const c=penCfg();if(!c.xp&&!c.sec&&!c.tgt)return mode==='survival'?'Penalties are off in Settings. A miss still costs a life.':'Penalties are off in Settings.';
+  const parts=[];if(c.xp)parts.push(`−${c.xp} XP`);
+  if(mode==='sprint'&&c.sec)parts.push(`−${c.sec} s off the clock`);
+  if(mode==='target'&&c.tgt)parts.push(`+${c.tgt} s on your time`);
+  if(mode==='survival')parts.push('a life');
+  return `A wrong answer costs ${parts.join(', ')}. Golden questions cost double.`;
+}
+
+/* ---------- small effects ---------- */
+function floatText(txt,cls){const b=$('#board');if(!b)return;const f=document.createElement('div');f.className='xpfloat '+(cls||'');f.textContent=txt;b.appendChild(f);setTimeout(()=>f.remove(),900);}
+const reduceMotion=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+function confetti(n=70){
+  if(reduceMotion())return;const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
+  const cols=['#e2621b','#ffd43b','#2f6fe0','#0c9b6e','#f783ac','#a87c00'];
+  for(let i=0;i<n;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cols[i%cols.length];
+    p.style.animationDelay=(Math.random()*.35)+'s';p.style.animationDuration=(1.1+Math.random()*.9)+'s';p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');box.appendChild(p);}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),2400);
+}
+
+/* ---------- golden questions ---------- */
+function rollGolden(g){return g.mode!=='practice'&&!g.daily&&g.qn>=3&&!g.gold&&Math.random()<.12;}
+
+/* ---------- grade for a timed round: accuracy + speed against each drill's target pace ---------- */
+function gradeOf(g){
+  const tot=g.correct+g.wrong;if(g.mode==='practice'||tot<5)return null;
+  const acc=g.correct/tot,pace=g.pace.length?g.pace.reduce((a,b)=>a+b,0)/g.pace.length:0;
+  const G_=acc>=.95&&pace>=1.2&&g.correct>=10?'S':acc>=.9&&pace>=.9?'A':acc>=.8&&pace>=.6?'B':acc>=.65?'C':'D';
+  return {g:G_,acc,pace};
+}
+const GRADE_TEXT={S:'Flawless and fast',A:'Excellent',B:'Good, keep pushing',C:'Getting there',D:'Slow down, get them right'};
+
+/* ---------- seeded randomness (daily quests and the daily challenge are the same all day) ---------- */
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- daily quests ---------- */
+const QUESTS={
+  correct:{t:n=>`Answer ${n} correct today`,ns:[40,60,80],icon:'✓'},
+  streak:{t:n=>`Hit a streak of ${n} in one round`,ns:[10,15,20],icon:'🔥'},
+  grade:{t:()=>'Finish a timed round with grade A or S',ns:[1],icon:'A'},
+  golden:{t:n=>`Catch ${n} golden questions`,ns:[2,3],icon:'★'},
+  survival:{t:n=>`Reach ${n} in one Survival round`,ns:[10,15],icon:'♥'},
+  sprint:{t:n=>`Get ${n}+ in one 60-s sprint`,ns:[15,20],icon:'⏱'},
+  weak:{t:n=>`Fix ${n} weak spots`,ns:[5],icon:'⟳'},
+  daily:{t:()=>'Finish the daily challenge',ns:[1],icon:'📅'},
+  variety:{t:n=>`Play ${n} different drills`,ns:[3],icon:'◆'}};
+const QUEST_XP=40,QUEST_BONUS=60;
+function ensureQuests(){
+  const d=today();if(S.q&&S.q.day===d&&S.qd&&S.qd.day===d)return;
+  const rnd=mulberry32(hashStr('quests'+d)),pool=Object.keys(QUESTS).filter(k=>k!=='weak'||weakList().length>=5),list=[];
+  while(list.length<3&&pool.length){const k=pool.splice(Math.floor(rnd()*pool.length),1)[0];const ns=QUESTS[k].ns;list.push({id:k,n:ns[Math.floor(rnd()*ns.length)],done:false});}
+  S.q={day:d,list,bonus:false};S.qd={day:d,streak:0,golden:0,survival:0,sprint:0,weak:0,daily:0,grade:0,drills:{}};
+}
+function questProg(q){const qd=S.qd;return Math.min(q.n,q.id==='correct'?(S.days[today()]||0):q.id==='variety'?Object.keys(qd.drills).length:(qd[q.id]||0));}
+function checkQuests(){
+  ensureQuests();const msgs=[];
+  for(const q of S.q.list){if(!q.done&&questProg(q)>=q.n){q.done=true;S.xp+=QUEST_XP;msgs.push(`Quest done: ${QUESTS[q.id].t(q.n)} · +${QUEST_XP} XP`);}}
+  if(!S.q.bonus&&S.q.list.every(q=>q.done)){S.q.bonus=true;S.xp+=QUEST_BONUS;S.questAll=(S.questAll||0)+1;msgs.push(`All 3 quests done · +${QUEST_BONUS} bonus XP`);}
+  if(msgs.length){toast(msgs.join(' · '),3400);refreshHeader();save();}
+}
+function questsHTML(){
+  ensureQuests();const done=S.q.list.filter(q=>q.done).length;
+  return `<section class="card quests"><div class="qhead"><h2>Today's quests</h2><span class="muted">${done}/3 · +${QUEST_XP} XP each${S.q.bonus?' · bonus claimed':` · +${QUEST_BONUS} for all 3`}</span></div>
+   ${S.q.list.map(q=>{const p=questProg(q);return `<div class="quest${q.done?' done':''}"><span class="qi">${q.done?'✓':QUESTS[q.id].icon}</span><div class="qb"><span>${QUESTS[q.id].t(q.n)}</span><div class="qbar"><i style="width:${p/q.n*100}%"></i></div></div><span class="qn">${p}/${q.n}</span></div>`;}).join('')}</section>`;
+}
+
+/* ---------- daily challenge: 20 mixed questions, the same set all day, beat your own time ---------- */
+function dailyQuestions(){
+  const saved=Math.random,out=[],seen=new Set();Math.random=mulberry32(hashStr('daily'+today()));
+  try{const s=defaults(DR.mixed),st={};for(let i=0;i<80&&out.length<20;i++){const r=DR.mixed.gen(s,st,id=>defaults(DR[id]));const k=DR[r.d].build(r.p).key;if(seen.has(k))continue;seen.add(k);out.push(r);}}
+  finally{Math.random=saved;}
+  return out;
+}
+function dailyStreak(){let n=0;const d=new Date();if(!(S.daily[dkey(d)]&&S.daily[dkey(d)].best))d.setDate(d.getDate()-1);while(S.daily[dkey(d)]&&S.daily[dkey(d)].best){n++;d.setDate(d.getDate()-1);}return n;}
+function startDaily(){startGame('mixed',defaults(DR.mixed),{mode:'target',target:20,style:S.prefs.style,daily:true});}
+function dailyCardHTML(){
+  const r=S.daily[today()],ds=dailyStreak();
+  return `<button class="card dailycard" id="dailyBtn"><span class="dc-ico">📅</span><span class="dc-t"><b>Daily challenge</b><small>20 mixed questions, the same set all day. ${r&&r.best?`Your best today: <span class="num">${(r.best/1000).toFixed(1)} s</span> · try to beat it`:'Not played yet today'}</small></span><span class="dc-s">${ds?`<b>${ds}</b><small>day${ds>1?'s':''}</small>`:'<b>Go</b>'}</span></button>`;
+}
+function recordDaily(g,net){
+  const d=today(),r=S.daily[d]||(S.daily[d]={best:0,tries:0});r.tries++;let best=false;
+  if(!r.best){S.dailyDays=(S.dailyDays||0)+1;}
+  if(!r.best||net<r.best){if(r.best)best=true;r.best=net;}
+  const keys=Object.keys(S.daily).sort();while(keys.length>90)delete S.daily[keys.shift()];
+  S.qd.daily=1;return best;
+}
 
 </script>
 <script>
